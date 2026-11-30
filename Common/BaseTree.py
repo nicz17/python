@@ -15,7 +15,7 @@ from BaseWidgets import ContextMenu, IconButton, SearchBar
 
 class BaseTree():
     """A tree widget."""
-    log = logging.getLogger(__name__)
+    log = logging.getLogger('BaseTree')
 
     def __init__(self, title: str, cbkSelection, cbkRightClick=None):
         """Constructor with item selection callback."""
@@ -168,3 +168,189 @@ class BaseTree():
         self.log.info(f'Show context menu for {obj}')
         if obj is not None:
             self.ctxtmenu.show(event.x_root, event.y_root, obj)
+
+
+class AdvTree():
+    """An improved tree widget."""
+    log = logging.getLogger('AdvTree')
+
+    def __init__(self, title: str, cbkSelection, cbkIcon):
+        """Constructor with item selection callback."""
+        self.log.info(f'Constructor for {title}')
+        self.title = title
+        self.cbkSelection = cbkSelection
+        self.cbkIcon = cbkIcon
+        self.data = {}
+        self.ctxtmenu = None
+
+    def addItem(self, obj):
+        """Add an item to the tree."""
+        if not obj:
+            return
+        
+        # Get object id and text
+        idx  = obj.getIdx()
+        text = obj.getDesc()
+        self.log.debug(f'Add item {idx}: {text}')
+        
+        # Get possible parent item
+        parentId = obj.getIdxParent()
+        if parentId is None:
+            parentId = ""
+        elif not self.tree.exists(parentId):
+            self.log.error('Could not find parent item %s, aborting', parentId)
+            return
+        
+        # Get possible object icon
+        icon = self.cbkIcon(obj) if self.cbkIcon else None
+        if icon:
+            self.tree.insert(parentId, tk.END, text=text, iid=idx, image=icon)
+        else:
+            self.tree.insert(parentId, tk.END, text=text, iid=idx)
+
+        # Add object to own data tree
+        self.data[idx] = obj
+
+    def setStatus(self, timer: Timer):
+        """Set the status label with tem count and load time."""
+        status = f'{self.size()} | {timer.getElapsed()}'
+        self.lblCount.config(text=status)
+
+    def setSelection(self, obj):
+        """Set the tree selection to the specified object."""
+        if obj:
+            idx = obj.getIdx()
+            self.tree.see(idx)
+            self.tree.focus(idx)
+            self.tree.selection_set(idx)
+
+    def getSelectedId(self) -> str:
+        """Get first selected item id, or None if no selection."""
+        sel = self.tree.selection()
+        if len(sel) > 0:
+            return sel[0]
+        return None
+    
+    def getSelectedObject(self):
+        """Get first selected object, or None if no selection."""
+        id = self.getSelectedId()
+        if id:
+            return self.data[id]
+        return None
+    
+    def size(self):
+        """Returns the number of items in the tree."""
+        return len(self.data)
+    
+    def onSelection(self, event=None):
+        """Mouse selection handler"""
+        obj = self.getSelectedObject()
+        if obj and self.cbkSelection:
+            self.cbkSelection(obj)
+
+    def onRightClick(self, event=None):
+        """Mouse right-click handler"""
+        id = self.tree.identify_row(event.y)
+        if id:
+            obj = self.data[id]
+            self.log.info(f'Right-click {event}: {obj}')
+            self.tree.focus(id)
+            self.tree.selection_set(id)
+            self.showContextMenu(event, obj)
+        else:
+            # Close ContextMenu if shown
+            self.ctxtmenu.hide()
+
+    def onSearch(self, query: str):
+        self.log.info(f'Searching for {query}')
+        for obj in self.data.values():
+            if query.lower() in obj.getDesc().lower():
+                self.setSelection(obj)
+                return
+        self.log.info(f'No match for {query}')
+        
+    def clear(self):
+        """Clears the tree contents."""
+        self.tree.delete(*self.tree.get_children())
+        self.data = {}
+        
+    def collapseNode(self, idx=None):
+        if idx is None:
+            idx = self.getSelectedId()
+        self.tree.item(idx, open=False)  # close node
+        for child in self.tree.get_children(idx):
+            self.collapseNode(child)    # recursively close children
+        
+    def expandNode(self, idx=None):
+        if idx is None:
+            idx = self.getSelectedId()
+        self.tree.item(idx, open=True)  # open parent
+        for child in self.tree.get_children(idx):
+            self.expandNode(child)    # recursively open children
+
+    def closeAll(self):
+        """Close all tree nodes."""
+        for node in self.tree.get_children():
+            self.tree.item(node, open=False)
+
+    def addSearchBar(self):
+        """Add a search bar."""
+        self.searchBar = SearchBar(self.frmToolbar, None, self.onSearch)
+
+    def addCollapseButton(self):
+        self.btnCollapse = self.addIconButton('undo', 'Tout fermer', self.closeAll)
+
+    def addIconButton(self, icon: str, tooltip: str, cmd) -> IconButton:
+        """Add an icon button to this tree's toolbar and return it."""
+        return IconButton(self.frmToolbar, icon, tooltip, cmd, 6)
+
+    def addContextMenuAction(self, label: str, cmdExecute, cbkEnable):
+        self.ctxtmenu.addAction(label, cmdExecute, cbkEnable)
+
+    def addContextMenuSeparator(self):
+        self.ctxtmenu.addSeparator()
+
+    def showContextMenu(self, event, obj):
+        """Shows the contextual menu."""
+        self.log.info(f'Show context menu for {obj}')
+        if obj is not None:
+            self.ctxtmenu.show(event.x_root, event.y_root, obj)
+
+    def createWidgets(self, parent: tk.Frame, height=32):
+        """Create user widgets."""
+
+        # Styles
+        style = ttk.Style()
+        style.configure('Count.TLabel', foreground='grey')
+        style.configure("Bold.TLabel",  font=("Helvetica", 11, "bold"))
+
+        # Frames
+        self.frmMain = ttk.Frame(parent)
+        self.frmMain.pack(pady=5, anchor=tk.W)
+        self.frmHead = ttk.Frame(self.frmMain)
+        self.frmHead.grid(column=0, row=0, sticky='we')
+
+        # Title bar
+        self.lblTitle = ttk.Label(self.frmHead, text=self.title, justify="left", style="Bold.TLabel")
+        self.lblTitle.pack(side='left')
+        self.lblCount = ttk.Label(self.frmHead, justify="right", style='Count.TLabel')
+        self.lblCount.pack(side='right')
+
+        # Tree
+        self.tree = ttk.Treeview(self.frmMain, show='tree', height=height)
+        self.tree.column('#0', width=535)
+        self.tree.bind('<<TreeviewSelect>>', self.onSelection)
+        self.tree.bind('<Button-3>', self.onRightClick)
+        self.tree.grid(column=0, row=1, sticky='we')
+
+        # Toolbar
+        self.frmToolbar = ttk.Frame(self.frmMain)
+        self.frmToolbar.grid(column=0, row=2, sticky='we')
+
+        # ContextMenu
+        self.ctxtmenu = ContextMenu(self.frmMain.winfo_toplevel(), f'BaseTree {self.title}')
+        self.addContextMenuAction('Développer', self.expandNode, lambda obj: obj.hasChildren())
+        self.addContextMenuAction('Réduire', self.collapseNode, lambda obj: True)
+
+    def __str__(self):
+        return f'AdvTree {self.title}'

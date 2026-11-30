@@ -20,10 +20,11 @@ from PIL import ImageTk
 import DateTools
 from autoEditor import AutoEditor
 from BaseTable import AdvTable, TableColumn
-from BaseTree import BaseTree
+from BaseTree import BaseTree, AdvTree
 from BaseWidgets import SearchBar, MonthYearSelector, Button, IconButton, BaseEditor, Label, ProgressBar
 from calendarWidget import CalendarWidget, CalendarItem
 from gridTable import GridTable
+from iconFactory import IconFactory
 from mapWidget import MapWidget
 from LatLonZoom import LatLon
 from ModalDialog import ModalDialog
@@ -187,6 +188,7 @@ class DataTreeDemo:
         self.idxParent = idxParent
         self.desc = desc
         self.depth = depth
+        self.children = []
 
     def getIdx(self) -> str:
         return self.idx
@@ -199,6 +201,12 @@ class DataTreeDemo:
 
     def getDepth(self) -> int:
         return self.depth
+    
+    def addChild(self, child: 'DataTreeDemo'):
+        self.children.append(child)
+    
+    def hasChildren(self) -> bool:
+        return len(self.children) > 0
 
     def __str__(self):
         return f'DataTreeDemo {self.idx}'
@@ -207,7 +215,7 @@ class ModuleTreeDemo(TabModule):
     log = logging.getLogger('ModuleTreeDemo')
 
     def __init__(self, oParent):
-        self.tree = BaseTree('Tree demo', self.onSelection, self.onRightClick)
+        self.tree = BaseTree('BaseTree demo', self.onSelection, self.onRightClick)
         self.editor = AutoEditor('DataTreeDemo', DataTreeDemo)
         self.palette = BlueGoldPalette()
         self.depth = 4
@@ -279,6 +287,70 @@ class ModuleTreeDemo(TabModule):
         self.populate(1, None)
         self.tree.setStatus(timer)
 
+class ModuleAdvTreeDemo(TabModule):
+    log = logging.getLogger('ModuleAdvTreeDemo')
+
+    def __init__(self, oParent):
+        self.tree = AdvTree('AdvTree demo', self.onSelection, self.getIcon)
+        self.editor = AutoEditor('DataTreeDemo', DataTreeDemo)
+        self.palette = BlueGoldPalette()
+        self.factory = IconFactory()
+        self.icons = []
+        self.depth = 4
+        super().__init__(oParent, 'AdvTree')
+
+    def onSelection(self, obj):
+        self.log.info(f'Selected {obj}')
+        self.lblStatus.setText(f'Sélectionné {obj}')
+        self.editor.loadData(obj)
+
+    def onContextMenu(self):
+        obj = self.tree.getSelectedObject()
+        self.log.info(f'ContextMenu default action for {obj}')
+
+    def getIcon(self, obj: DataTreeDemo) -> ImageTk.PhotoImage:
+        return self.icons[obj.getDepth()-1]
+
+    def createWidgets(self):
+        self.createLeftRightFrames()
+        self.tree.createWidgets(self.frmLeft)
+        self.tree.addSearchBar()
+        self.tree.addCollapseButton()
+        self.lblStatus = Label(self.frmRight, 'Select a node')
+        self.lblStatus.pack()
+
+        self.editor.addField('Id', DataTreeDemo.getIdx)
+        self.editor.addField('Parent', DataTreeDemo.getIdxParent)
+        self.editor.addField('Niveau', DataTreeDemo.getDepth)
+        self.editor.addField('Desc', DataTreeDemo.getDesc)
+        self.editor.createWidgets(self.frmRight)
+
+    def populate(self, depth: int, parent: DataTreeDemo):
+        for i in range(3):
+            id = f'{parent.getIdx()}-{i}' if parent else str(i)
+            desc = f'Level {depth} Item {id}'
+            obj = DataTreeDemo(id, parent.getIdx() if parent else None, desc, depth)
+            self.tree.addItem(obj)
+            if parent:
+                parent.addChild(obj)
+            if depth < self.depth:
+                self.populate(depth+1, obj)
+
+    def loadData(self):
+        timer = Timer()
+
+        # Generate tree color icons from a Palette
+        colors = [tuple(self.palette.getColor(i/self.depth)) for i in range(self.depth)]
+        self.icons = [self.factory.toTkImage(self.factory.generateSquareIcon(16, 4, rgb)) for rgb in colors]
+        #for i in range(self.depth):
+        #    rgb = tuple(self.palette.getColor(i/self.depth))
+        #    icon = self.factory.toTkImage(self.factory.generateSquareIcon(16, 4, rgb))
+        #    self.icons.append(icon)
+
+        # Recursively populate the tree
+        self.populate(1, None)
+        self.tree.setStatus(timer)
+
 class ModuleCalendarDemo(TabModule):
     log = logging.getLogger('ModuleCalendarDemo')
 
@@ -320,12 +392,15 @@ class ModuleIconsDemo(TabModule):
         super().__init__(oParent, 'Icons')
         self.path = f'{Path.home()}/prog/icons'
         self.palette = BlueGoldPalette()
+        self.factory = IconFactory()
         self.maxCols = 6
+        self.imgs = []
 
     def onIconClick(self, file: str):
         self.log.info(f'Selected {file}')
 
     def loadData(self):
+        # Palette icons
         nIcons = 8
         icons = self.palette.generateIcons(nIcons, 20)
         self.palimgs = []
@@ -334,6 +409,21 @@ class ModuleIconsDemo(TabModule):
             self.palimgs.append(img)
             lbl = ttk.Label(self.frmPaletteIcons, image=img)
             lbl.grid(column=i, row=0, padx=4, pady=4)
+
+        # IconFactory demo
+        for i in range(nIcons):
+            rgb = tuple(self.palette.getColor(i/nIcons))
+            img = self.factory.toTkImage(self.factory.generateSquareIcon(20, 0, rgb))
+            self.imgs.append(img)
+            lbl = ttk.Label(self.frmFactory, image=img)
+            lbl.grid(column=i, row=0, padx=4, pady=4)
+
+        for i in range(nIcons):
+            rgb = self.factory.darken(tuple(self.palette.getColor(i/nIcons)))
+            img = self.factory.toTkImage(self.factory.generateSquareIcon(20, 0, rgb))
+            self.imgs.append(img)
+            lbl = ttk.Label(self.frmFactory, image=img)
+            lbl.grid(column=i, row=1, padx=4, pady=4)
 
     def createWidgets(self):
         self.createLeftRightFrames()
@@ -368,6 +458,10 @@ class ModuleIconsDemo(TabModule):
         # Palette icons
         self.frmPaletteIcons = ttk.LabelFrame(self.frmRight, text='Palette icons')
         self.frmPaletteIcons.pack()
+
+        # IconFactory demo
+        self.frmFactory = ttk.LabelFrame(self.frmRight, text='IconFactory demo')
+        self.frmFactory.pack(pady=6)
 
 class DateToolsDemoData:
     """Demo data for DateTools methods."""
@@ -612,6 +706,7 @@ class AppDemo(TabsApp):
         ModuleGridTableDemo(self)
         ModuleTableDemo(self)
         ModuleTreeDemo(self)
+        ModuleAdvTreeDemo(self)
         ModuleCalendarDemo(self)
         ModuleIconsDemo(self)
         ModulePaletteDemo(self)
