@@ -14,7 +14,7 @@ import logging
 import LocationCache
 from TabsApp import *
 from BaseTable import TableColumn
-from BaseWidgets import BaseEditor, Button, ComboBox
+from BaseWidgets import BaseEditor, Button, ComboBox, IconButton
 from moduleSelection import TablePhotos, PhotoEditor, TaxonSelector, DirectorySelector
 from pynorpaManager import PynorpaManager, PynorpaException
 from PhotoInfo import *
@@ -152,6 +152,11 @@ class ModuleReselection(TabModule):
         if taxon:
             self.app.navigateToObject(taxon)
 
+    def onGoLast(self):
+        """Set table selection to the last picture."""
+        if len(self.photos) > 1:
+            self.table.selectByIdx(self.photos[-1].getIdx())
+
     def getPhotoTaxon(self) -> Taxon:
         """Find the selected PhotoInfo's taxon based on the filename."""
         taxon = None
@@ -174,6 +179,8 @@ class ModuleReselection(TabModule):
         self.btnLocate = self.addButton('Localiser', self.onLocate, 'location22', 'Dialogue de localisation fine')
         self.btnTaxon  = self.addButton('Taxon', self.onNavigateTaxon, 'nodes', 'Naviguer vers le taxon')
         self.btnAddPic = self.addButton('Ajouter', self.onAddPic, 'add', 'Ajouter cette photo en galerie')
+        self.btnGoLast = IconButton(self.table.frmToolBar, 'go-down', 'Aller à la fin', self.onGoLast, 0, False)
+        self.btnGoLast.lbl.pack(side=tk.RIGHT)
         self.enableWidgets()
 
     def enableWidgets(self):
