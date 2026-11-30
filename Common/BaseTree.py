@@ -350,7 +350,7 @@ class AdvTree():
         # ContextMenu
         self.ctxtmenu = ContextMenu(self.frmMain.winfo_toplevel(), f'BaseTree {self.title}')
         self.addContextMenuAction('Développer', self.expandNode, lambda obj: obj.hasChildren())
-        self.addContextMenuAction('Réduire', self.collapseNode, lambda obj: True)
+        self.addContextMenuAction('Réduire',  self.collapseNode, lambda obj: obj.hasChildren())
 
     def __str__(self):
         return f'AdvTree {self.title}'
