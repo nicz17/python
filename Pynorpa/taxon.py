@@ -236,6 +236,9 @@ class Taxon():
     def getSynonyms(self) -> list[str]:
         return self.synonyms
 
+    def isSpecies(self) -> bool:
+        return self.rank == TaxonRank.SPECIES
+
     def toJson(self):
         """Create a dict of this Taxon for json export."""
         data = {

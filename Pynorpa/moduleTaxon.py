@@ -144,6 +144,7 @@ class ModuleTaxon(TabModule):
         self.tree.addContextMenuSeparator()
         self.tree.addContextMenuAction('Vérifier sur iNat', self.onCheckTaxonINat, lambda taxon: True)
         self.tree.addContextMenuAction('Publier sur TF79', self.onUpload, lambda taxon: self.canUpload(taxon))
+        self.tree.addContextMenuAction('Ajouter un synonyme', self.onAddSynonym, lambda taxon: taxon.isSpecies())
         self.tree.addContextMenuSeparator()
         self.tree.addContextMenuAction('Fermer', None, lambda taxon: True)
 
@@ -172,10 +173,9 @@ class ModuleTaxon(TabModule):
 
     def enableWidgets(self):
         """Enable or disable the buttons."""
-        canAdd       = (self.taxon and self.taxon.rank != TaxonRank.SPECIES)
-        showSynonyms = (self.taxon and self.taxon.rank == TaxonRank.SPECIES)
+        canAdd       = (self.taxon and not self.taxon.isSpecies())
+        showSynonyms = (self.taxon and len(self.taxon.getSynonyms()) > 0)
         self.btnAdd.enableWidget(canAdd)
-        self.btnAddSyn.enableWidget(self.taxon is not None)
         if showSynonyms:
             self.frmSynonyms.pack()
         else:
