@@ -238,15 +238,33 @@ class AdvTree():
             return self.data[id]
         return None
     
-    def size(self):
+    def size(self) -> int:
         """Returns the number of items in the tree."""
         return len(self.data)
+
+    def countChildren(self, obj) -> int:
+        """Counts the children of the specified node."""
+        if not obj:
+            return None
+        return len(self.tree.get_children(obj.getIdx()))
     
+    def hasChildren(self, obj) -> bool:
+        """Checks if the specified node has children."""
+        if not obj:
+            return False
+        return self.countChildren(obj) > 0
+
     def onSelection(self, event=None):
         """Mouse selection handler"""
         obj = self.getSelectedObject()
         if obj and self.cbkSelection:
             self.cbkSelection(obj)
+
+    def onLeftClick(self, event=None):
+        """Mouse left-click handler"""
+        # Just to close the ContextMenu.
+        # Left-click node selection is done in onSelection.
+        self.ctxtmenu.hide()
 
     def onRightClick(self, event=None):
         """Mouse right-click handler"""
@@ -340,6 +358,7 @@ class AdvTree():
         self.tree = ttk.Treeview(self.frmMain, show='tree', height=height)
         self.tree.column('#0', width=535)
         self.tree.bind('<<TreeviewSelect>>', self.onSelection)
+        self.tree.bind('<Button-1>', self.onLeftClick)
         self.tree.bind('<Button-3>', self.onRightClick)
         self.tree.grid(column=0, row=1, sticky='we')
 
@@ -349,8 +368,8 @@ class AdvTree():
 
         # ContextMenu
         self.ctxtmenu = ContextMenu(self.frmMain.winfo_toplevel(), f'BaseTree {self.title}')
-        self.addContextMenuAction('Développer', self.expandNode, lambda obj: obj.hasChildren())
-        self.addContextMenuAction('Réduire',  self.collapseNode, lambda obj: obj.hasChildren())
+        self.addContextMenuAction('Tout développer', self.expandNode, self.hasChildren)
+        self.addContextMenuAction('Tout réduire',  self.collapseNode, self.hasChildren)
 
     def __str__(self):
         return f'AdvTree {self.title}'
