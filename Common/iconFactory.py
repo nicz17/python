@@ -7,16 +7,27 @@ __copyright__ = "Copyright 2024 N. Zwahlen"
 __version__ = "1.1.0"
 
 import logging
+import os
 from PIL import Image, ImageDraw, ImageTk
+from pathlib import Path
 
 
 class IconFactory():
     """Class IconFactory"""
     log = logging.getLogger('IconFactory')
+    dirIcons = f'{Path.home()}/prog/icons'
 
     def __init__(self):
         """Constructor."""
         pass
+
+    def loadIcon(self, name: str) -> Image.Image:
+        """Loads an icon image from a name like 'save'."""
+        file = f'{self.dirIcons}/{name}.png'
+        if os.path.exists(file):
+            return Image.open(file, mode="r") 
+        else:
+            self.log.error('Could not find icon image %s', file)
 
     def generateSquareIcon(self, size: int, margin: int, rgb: tuple) -> Image.Image:
         """Generate a monochrome square icon"""
@@ -29,7 +40,19 @@ class IconFactory():
         draw.rectangle((0, 0, size-1, size-1), fill=rgb, outline=border, width=1)
         return img
 
-    def hexToRGB(self, hex: str):
+    def toGrayScale(self, img: Image.Image) -> Image.Image:
+        """Transform image to grayscale, preserving transparency."""
+        return img.convert('LA').convert('RGBA')
+        # draw = img.load()
+        # width, height = img.size
+        # for x in range(width):
+        #     for y in range(height):
+        #         # Get the value as (r, g, b) using draw[x, y] and then average it
+        #         gray = int(sum(draw[x, y])/3)
+        #         draw[x, y] = (gray, gray, gray)
+        # return img
+
+    def hexToRGB(self, hex: str) -> tuple:
         """Transform a hex color code to a RGB triplet."""
         shex = hex.lstrip('#')
         rgb = tuple(int(shex[i:i+2], 16) for i in (0, 2, 4))

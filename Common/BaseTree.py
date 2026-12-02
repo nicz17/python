@@ -237,6 +237,16 @@ class AdvTree():
         if id:
             return self.data[id]
         return None
+
+    def updateObject(self, obj):
+        """Update the displayed text of the specified object."""
+        if not obj:
+            return
+        idx = obj.getIdx()
+        if not self.tree.exists(idx):
+            self.log.error(f'Could not find item to update: {obj}')
+        else:
+            self.tree.item(idx, text=obj.getDesc())
     
     def size(self) -> int:
         """Returns the number of items in the tree."""

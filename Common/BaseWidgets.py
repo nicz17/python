@@ -442,6 +442,11 @@ class TextArea(BaseWidget):
         if self.cbkModified:
             self.oWidget.bind("<<Modified>>", self.cbkModified)
 
+    def enableWidget(self, enabled: bool):
+        """Enable or disable this widget."""
+        super().enableWidget(enabled)
+        self.oWidget.config(bg=('white' if enabled else '#e0e0e0'))
+
     def resetModified(self):
         """Reset the modified flag."""
         self.oWidget.edit_modified(False)
@@ -478,6 +483,40 @@ class TextReadOnly(BaseWidget):
     
     def __str__(self) -> str:
         return f'TextReadOnly for {self.name}'
+
+class IntReadOnly(BaseWidget):
+    """A read-only integer value."""
+    log = logging.getLogger('IntReadOnly')
+
+    def __init__(self, name: str, mtdGetter, unit=None):
+        """Constructor with attribute name."""
+        super().__init__(None, mtdGetter)
+        self.name = name
+        self.unit = unit
+        self.intValue = None
+
+    def setValue(self, object):
+        """Set the string value."""
+        value = self.getObjectValue(object) # Must return int
+        self.intValue = value
+        sValue = str(value) if value is not None else ''
+        sUnit  = f' {self.unit}' if self.unit else ''
+        self.oWidget.configure(text=f'{sValue}{sUnit}')
+
+    def getValue(self) -> int:
+        """Get the current string value."""
+        return self.intValue
+    
+    def hasChanges(self, object) -> bool:
+        return False
+        
+    def createWidgets(self, parent: tk.Frame, row: int, col: int):
+        """Create widget in parent frame with grid layout."""
+        self.oWidget = ttk.Label(parent)
+        self.oWidget.grid(row=row, column=col, padx=5, sticky='w')
+    
+    def __str__(self) -> str:
+        return f'IntReadOnly for {self.name}'
     
 class DateTimeReadOnly(TextReadOnly):
     """A read-only label displaying a float value as date and time."""

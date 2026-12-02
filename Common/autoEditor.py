@@ -13,7 +13,7 @@ from BaseWidgets import (
     BaseWidget, Button, Label,
     CheckBox, 
     DateTime, DateTimeReadOnly, 
-    IntInput, 
+    IntInput, IntReadOnly,
     TextArea, TextReadOnly, TextInput
 )
 
@@ -161,7 +161,7 @@ class AutoEditor:
         """Find the edition widget to use for the field."""
         name = field.mtdGetter.__name__
         type = field.mtdGetter.__annotations__["return"]
-        self.log.info(f'Getting widget for {field} {name} {type}')
+        self.log.debug(f'Getting widget for {field} {name} {type}')
         if type == str:
             if field.isReadOnly():
                 return TextReadOnly(field.label, field.mtdGetter)
@@ -173,7 +173,10 @@ class AutoEditor:
         elif type == bool:
             return CheckBox(self.onModified, field.mtdGetter, field.label)
         elif type == int:
-            return IntInput(self.onModified, field.mtdGetter, field.unit)
+            if field.isReadOnly():
+                return IntReadOnly(self.onModified, field.mtdGetter, field.unit)
+            else:
+                return IntInput(self.onModified, field.mtdGetter, field.unit)
         elif type == float:
             if field.isReadOnly():
                 return DateTimeReadOnly(field.label, field.mtdGetter)

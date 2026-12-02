@@ -198,6 +198,9 @@ class DataTreeDemo:
 
     def getDesc(self) -> str:
         return self.desc
+    
+    def setDesc(self, desc: str):
+        self.desc = desc
 
     def getDepth(self) -> int:
         return self.depth
@@ -292,7 +295,7 @@ class ModuleAdvTreeDemo(TabModule):
 
     def __init__(self, oParent):
         self.tree = AdvTree('AdvTree demo', self.onSelection, self.getIcon)
-        self.editor = AutoEditor('DataTreeDemo', DataTreeDemo)
+        self.editor = AutoEditor('DataTreeDemo AutoEditor', DataTreeDemo, self.onSave)
         self.palette = BlueGoldPalette()
         self.factory = IconFactory()
         self.icons = []
@@ -307,6 +310,11 @@ class ModuleAdvTreeDemo(TabModule):
     def onContextMenu(self):
         obj = self.tree.getSelectedObject()
         self.log.info(f'ContextMenu default action for {obj}')
+
+    def onSave(self, obj):
+        self.log.info(f'onSave: {obj}')
+        self.tree.updateObject(obj)
+        self.editor.loadData(obj)
 
     def getIcon(self, obj: DataTreeDemo) -> ImageTk.PhotoImage:
         return self.icons[obj.getDepth()-1]
@@ -425,6 +433,17 @@ class ModuleIconsDemo(TabModule):
             lbl = ttk.Label(self.frmFactory, image=img)
             lbl.grid(column=i, row=1, padx=4, pady=4)
 
+        # PNG icon loading
+        names = ['add', 'cancel', 'filesave', 'refresh', 'new', 'next', 'prev', 'find']
+        for i, name in enumerate(names):
+            img = self.factory.loadIcon(name)
+            imgColor = self.factory.toTkImage(img)
+            imgGray  = self.factory.toTkImage(self.factory.toGrayScale(img))
+            self.imgs.append(imgColor)
+            self.imgs.append(imgGray)
+            ttk.Label(self.frmFactory, image=imgColor).grid(column=i, row=2, padx=4, pady=4)
+            ttk.Label(self.frmFactory, image=imgGray ).grid(column=i, row=3, padx=4, pady=4)
+
     def createWidgets(self):
         self.createLeftRightFrames()
 
@@ -462,6 +481,7 @@ class ModuleIconsDemo(TabModule):
         # IconFactory demo
         self.frmFactory = ttk.LabelFrame(self.frmRight, text='IconFactory demo')
         self.frmFactory.pack(pady=6)
+
 
 class DateToolsDemoData:
     """Demo data for DateTools methods."""
