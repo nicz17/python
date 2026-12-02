@@ -8,10 +8,8 @@ __version__ = "1.0.0"
 
 import datetime
 import logging
-import os
 import tkinter as tk
 from tkinter import ttk
-from pathlib import Path
 
 import DateTools
 import TextTools

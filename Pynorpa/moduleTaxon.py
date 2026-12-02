@@ -6,23 +6,22 @@ __author__ = "Nicolas Zwahlen"
 __copyright__ = "Copyright 2024 N. Zwahlen"
 __version__ = "1.0.0"
 
-import config
 import logging
-import os
 import tkinter as tk
 from tkinter import ttk
 from tkinter import simpledialog as sd
 
 import BaseWidgets
 import imageWidget
-from TabsApp import TabsApp, TabModule
 from BaseTable import AdvTable, TableColumn
 from BaseTree import BaseTree
-from taxon import Taxon, TaxonCache, TaxonRank
-from pynorpaManager import PynorpaManager
+from iconFactory import IconFactory
 from iNatTaxonDialog import INatTaxonDialog
-from uploader import Uploader
+from pynorpaManager import PynorpaManager
+from TabsApp import TabsApp, TabModule
+from taxon import Taxon, TaxonCache, TaxonRank
 from Timer import Timer
+from uploader import Uploader
 
 
 class ModuleTaxon(TabModule):
@@ -189,6 +188,7 @@ class TaxonTree(BaseTree):
         super().__init__('Taxons', self.onSelectEvent, self.cbkRightClick)
         self.cbkSelectItem = cbkSelectItem
         self.cache = None
+        self.factory = IconFactory()
         self.taxonIcons = {}
 
     def addTaxon(self, taxon: Taxon):
@@ -199,7 +199,7 @@ class TaxonTree(BaseTree):
 
         # tag = f'taxon-rank{taxon.getRank().value}'
         icon = self.taxonIcons[taxon.getRank().value]
-        text = f' {taxon.getName()}'
+        text = taxon.getName()
         if len(taxon.getChildren()) > 0:
             text += f' ({len(taxon.getChildren())})'
         self.addItem(str(taxon.getIdx()), text, parentId, None, icon)
@@ -209,11 +209,9 @@ class TaxonTree(BaseTree):
     def createWidgets(self, parent: tk.Frame):
         super().createWidgets(parent)
         for rank in TaxonRank:
-            iconFile = f'{config.dirPicsBase}resources/rank{rank.value}.png'
-            icon = None
-            if os.path.exists(iconFile):
-                self.log.debug(f'Loaded icon file for rank {rank.value}: {iconFile}')
-                icon = tk.PhotoImage(file=iconFile)
+            rgb  = self.factory.hexToRGB(rank.getColor())
+            img  = self.factory.generateSquareIcon(16, 4, rgb)
+            icon = self.factory.toTkImage(img)
             self.taxonIcons[rank.value] = icon
         self.addContextMenuAction('Tout développer', self.onExpandNode, lambda taxon: taxon.hasChildren())
 
