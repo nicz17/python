@@ -6,14 +6,16 @@ __author__ = "Nicolas Zwahlen"
 __copyright__ = "Copyright 2024 N. Zwahlen"
 __version__ = "1.0.0"
 
+import datetime
 import logging
 import os
 import tkinter as tk
 from tkinter import ttk
 from pathlib import Path
-import datetime
+
 import DateTools
 import TextTools
+from iconFactory import IconFactory
 from Palette import GreenRedPalette
 from Timer import Timer
 
@@ -26,10 +28,10 @@ def enableWidget(widget: tk.Widget, enabled: bool):
 class Button():
     """A button with label, optional icon and tooltip."""
     log = logging.getLogger('Button')
-    dirIcons = f'{Path.home()}/prog/icons'
 
     def __init__(self, parent: ttk.Frame, label: str, cmd, iconName=None, tooltip=None):
         self.log.debug('Constructor %s %s', label, iconName)
+        self.factory = IconFactory()
         self.icon = self.getIcon(iconName)
         if self.icon and label:
             self.log.debug('Button with icon for %s %s', label, iconName)
@@ -52,13 +54,7 @@ class Button():
         return self
 
     def getIcon(self, iconName: str) -> tk.PhotoImage:
-        if iconName:
-            file = f'{self.dirIcons}/{iconName}.png'
-            if os.path.exists(file):
-                return tk.PhotoImage(file=file)
-            else:
-                self.log.error('Could not find icon image %s', file)
-        return None
+        return self.factory.toTkImage(self.factory.loadIcon(iconName))
     
     def setLabel(self, label: str):
         """Change the button label."""
@@ -76,12 +72,13 @@ class Button():
 class IconButton():
     """A button only displaying an icon."""
     log = logging.getLogger("IconButton")
-    dirIcons = f'{Path.home()}/prog/icons'
 
     def __init__(self, parent, icon: str, tooltip: str, cmd, pady=0, pack=True):
         """Constructor."""
+        self.factory = IconFactory()
         self.iconName = icon
-        self.iconImg = None
+        self.iconImg  = None
+        self.iconGray = None
         self.tooltip = tooltip
         self.enabled = True
         self.cmd = cmd
@@ -95,24 +92,21 @@ class IconButton():
     
     def setIcon(self, iconName: str):
         """Change the button icon."""
-        file = f'{self.dirIcons}/{iconName}.png'
-        if os.path.exists(file):
-            try:
-                self.iconImg = tk.PhotoImage(file=file)
-            except:
-                self.log.error(f'Could not load icon image from {file}')
-        else:
-            self.log.error(f'Could not find icon image {file}')
+        img = self.factory.loadIcon(iconName)
+        if img:
+            self.iconImg = self.factory.toTkImage(img)
+            self.iconGray = self.factory.toTkImage(self.factory.toGrayScale(img))
 
     def setEnabled(self, enabled: bool):
         """Setter for enabled"""
         self.enabled = enabled
+        self.lbl.config(image=(self.iconImg if enabled else self.iconGray))
     
     def enableWidget(self, enabled: bool):
         self.setEnabled(enabled)
 
     def onClick(self, event=None):
-        """On click."""
+        """Click handler."""
         self.log.debug(f'Clicked {self}')
         if self.enabled and self.cmd:
             self.cmd()

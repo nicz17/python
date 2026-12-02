@@ -63,7 +63,10 @@ class IconFactory():
         return tuple([int(factor*color) for color in rgb])
     
     def toTkImage(self, img: Image.Image) -> ImageTk.PhotoImage:
-        return ImageTk.PhotoImage(img)
+        """Create a Tk image from a PIL image."""
+        if img:
+            return ImageTk.PhotoImage(img)
+        return None
 
     def __str__(self):
         return 'IconFactory'
