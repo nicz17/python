@@ -157,11 +157,13 @@ class ModuleReselection(TabModule):
         if len(self.photos) > 1:
             self.table.selectByIdx(self.photos[-1].getIdx())
 
-    def getPhotoTaxon(self) -> Taxon:
+    def getPhotoTaxon(self, photo=None) -> Taxon:
         """Find the selected PhotoInfo's taxon based on the filename."""
         taxon = None
-        if self.photo:
-            taxon = self.taxonCache.findByFilename(self.photo.getNameShort())
+        if not photo:
+            photo = self.photo
+        if photo:
+            taxon = self.taxonCache.findByFilename(photo.getNameShort())
         return taxon
 
     def createWidgets(self):
@@ -170,6 +172,10 @@ class ModuleReselection(TabModule):
 
         # Widgets
         self.table.createWidgets(self.frmLeft)
+        self.table.addContextMenuAction('Aller au taxon', self.onNavigateTaxon, 
+                                        lambda obj: self.getPhotoTaxon(obj) is not None)
+        # TODO addContextMenuAction('Ouvrir avec Gimp')
+        # TODO addContextMenuAction('Localiser')
         self.imageWidget.createWidgets(self.frmRight)
         self.editor.createWidgets(self.frmRight)
         self.selector.createWidgets(self.frmRight)

@@ -161,9 +161,8 @@ class ModuleTableDemo(TabModule):
         self.table.createWidgets(self.frmLeft, 24)
         self.searchBar = SearchBar(self.table.frmToolBar, 36, self.table.onSearch)
         self.table.addRefreshButton(self.loadData)
-        self.table.addContextMenu(self.oParent.window)
-        self.table.addContextMenuAction('Details', self.onCtxtMenuAction)
-        self.table.addContextMenuAction('Preview', self.onCtxtMenuAction)
+        self.table.addContextMenuAction('Details', self.onCtxtMenuAction, None)
+        self.table.addContextMenuAction('Preview', self.onCtxtMenuAction, None)
 
         self.editor.createWidgets(self.frmRight)
 

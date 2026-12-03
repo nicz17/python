@@ -9,7 +9,7 @@ __version__ = "1.0.0"
 import logging
 import tkinter as tk
 from tkinter import ttk
-from BaseWidgets import IconButton
+from BaseWidgets import IconButton, ContextMenu
 from Timer import Timer
 
 
@@ -193,6 +193,7 @@ class AdvTable(TableWithColumns):
 
     def __init__(self, cbkSelectRow, objectLabel='rows', pady=4):
         self.pady = pady
+        self.ctxtmenu = None
         super().__init__(cbkSelectRow, objectLabel)
         self.addColumns()
 
@@ -204,23 +205,43 @@ class AdvTable(TableWithColumns):
         """Add an icon button to refresh table contents."""
         self.btnRefresh = IconButton(self.frmToolBar, 'refresh', 'Recharger la table', cbkRefresh, 6)
 
-    def addContextMenu(self, window: tk.Tk):
-        """Add a contextual menu to this table."""
-        self.contextMenu = tk.Menu(window, tearoff=0)
-        self.tree.bind("<Button-3>", self.showContextMenu)
+    # def addContextMenu(self, window: tk.Tk):
+    #     """Add a contextual menu to this table."""
+    #     self.contextMenu = tk.Menu(window, tearoff=0)
+    #     self.tree.bind("<Button-3>", self.showContextMenu)
 
-    def addContextMenuAction(self, label: str, cmd):
-        """Add a contextual menu action to this table."""
-        if self.contextMenu:
-            self.contextMenu.add_command(label=label, command=cmd)
-        else:
-            self.log.error(f'No context menu for adding action {label}')
+    # def addContextMenuAction(self, label: str, cmd):
+    #     """Add a contextual menu action to this table."""
+    #     if self.contextMenu:
+    #         self.contextMenu.add_command(label=label, command=cmd)
+    #     else:
+    #         self.log.error(f'No context menu for adding action {label}')
+
+    # def showContextMenu(self, event):
+    #     """Shows the contextual menu if there is a selection."""
+    #     if self.getSelectedRow() is not None:
+    #         #self.contextMenu.post(event.x_root, event.y_root)
+    #         self.contextMenu.tk_popup(event.x_root, event.y_root)
+
+    def addContextMenuAction(self, label: str, cmdExecute, cbkEnable):
+        if self.ctxtmenu is None:
+            self.ctxtmenu = ContextMenu(self.tree.winfo_toplevel(), f'AdvTable {self.objectlabel}')
+            self.tree.bind("<Button-3>", self.showContextMenu)
+        self.ctxtmenu.addAction(label, cmdExecute, cbkEnable)
+
+    def addContextMenuSeparator(self):
+        if self.ctxtmenu:
+            self.ctxtmenu.addSeparator()
 
     def showContextMenu(self, event):
         """Shows the contextual menu if there is a selection."""
-        if self.getSelectedRow() is not None:
-            #self.contextMenu.post(event.x_root, event.y_root)
-            self.contextMenu.tk_popup(event.x_root, event.y_root)
+        idxRow = self.tree.identify_row(event.y)
+        self.log.debug(f'Right-click on {idxRow}')
+        self.selectRow(idxRow)
+        selobj = self.data[int(idxRow)] if idxRow else None
+        if selobj:
+            self.log.info(f'Show context menu for {selobj}')
+            self.ctxtmenu.show(event.x_root, event.y_root, selobj)
 
     def loadData(self, rows):
         """Display the specified rows in this table."""
@@ -239,6 +260,13 @@ class AdvTable(TableWithColumns):
         """Set the row count and timing info."""
         timing = '' if timer is None else f' | {timer.getElapsed()}'
         self.lblCount.config(text=f'{self.nRows}{timing}')
+
+    def onLeftClick(self, event=None):
+        """Mouse left-click handler."""
+        # Just to close the ContextMenu.
+        # Left-click node selection is done in onRowSelection.
+        if self.ctxtmenu:
+            self.ctxtmenu.hide()
 
     def createWidgets(self, parent: tk.Frame, height=40):
         """Create user widgets."""
@@ -271,6 +299,7 @@ class AdvTable(TableWithColumns):
         self.tree = ttk.Treeview(frmScroll, height=height)
         self.tree['columns'] = [col.label for col in self.getColumns()]
         self.tree.bind('<<TreeviewSelect>>', self.onRowSelection)
+        self.tree.bind('<Button-1>', self.onLeftClick)
         
         # Scroll bar
         self.scrollbar = ttk.Scrollbar(frmScroll, orient=tk.VERTICAL, command=self.tree.yview)
