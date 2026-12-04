@@ -26,6 +26,7 @@ from tkinter import messagebox as mb
 from taxon import Taxon, TaxonCache
 from Timer import Timer
 
+from picture import Picture, PictureCache
 
 class ReselectionContext:
     """
@@ -128,6 +129,13 @@ class ModuleReselection(TabModule):
         dlgLocate = DialogLocate(self.window, self.photos)
         self.openModalDialog(dlgLocate)
 
+    def onPicAdded(self, pic=None):
+        """Display pic added confirmation dialog."""
+        if not pic:
+            pic = PictureCache().getLatest(1)[0]
+        dlgPicAdded = DialogPictureAdded(self.window, pic)
+        self.openModalDialog(dlgPicAdded)
+
     def onAddPic(self, event=None):
         """Add the selected PhotoInfo as picture in gallery."""
         self.log.info(f'Will add {self.photo} to gallery')
@@ -185,6 +193,7 @@ class ModuleReselection(TabModule):
         self.btnLocate = self.addButton('Localiser', self.onLocate, 'location22', 'Dialogue de localisation fine')
         self.btnTaxon  = self.addButton('Taxon', self.onNavigateTaxon, 'nodes', 'Naviguer vers le taxon')
         self.btnAddPic = self.addButton('Ajouter', self.onAddPic, 'add', 'Ajouter cette photo en galerie')
+        self.btntestPicAdded = self.addButton('Test', self.onPicAdded, 'run', 'Test for new dialog')
         self.btnGoLast = IconButton(self.table.frmToolBar, 'go-down', 'Aller à la fin', self.onGoLast, 0, False)
         self.btnGoLast.lbl.pack(side=tk.RIGHT)
         self.enableWidgets()
@@ -362,3 +371,27 @@ class DialogLocate(ModalDialog):
 
     def __str__(self):
         return 'DialogLocate'
+
+class DialogPictureAdded(ModalDialog):
+    """
+    Confirmation dialog after a picture was added to gallery.
+    Allows editing the remarks and rating.
+    """
+    log = logging.getLogger('DialogPictureAdded')
+
+    def __init__(self, parent: tk.Tk, pic: Picture):
+        super().__init__(parent, 'Photo ajoutée en galerie')
+        self.pic = pic
+        self.log.info(f'Constructor with {pic}')
+
+    def createWidgets(self):
+        # Left and right frames
+        self.frmLeft  = ttk.Frame(self.root)
+        self.frmRight = ttk.Frame(self.root)
+        self.frmLeft.pack( fill=tk.Y, side=tk.LEFT, pady=0)
+        self.frmRight.pack(fill=tk.Y, side=tk.LEFT, pady=0, padx=0)
+
+        self.btnExit = Button(self.frmRight, 'Fermer', self.exit, 'ok').pack()
+
+    def __str__(self):
+        return f'DialogPictureAdded {self.pic}'
