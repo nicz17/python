@@ -14,7 +14,7 @@ import logging
 import LocationCache
 from TabsApp import *
 from BaseTable import TableColumn
-from BaseWidgets import BaseEditor, Button, ComboBox, IconButton
+from BaseWidgets import BaseEditor, Button, ComboBox, IconButton, Label
 from moduleSelection import TablePhotos, PhotoEditor, TaxonSelector, DirectorySelector
 from pynorpaManager import PynorpaManager, PynorpaException
 from PhotoInfo import *
@@ -25,6 +25,7 @@ from LatLonZoom import LatLonZoom
 from tkinter import messagebox as mb
 from taxon import Taxon, TaxonCache
 from Timer import Timer
+from autoEditor import AutoEditor
 
 from picture import Picture, PictureCache
 
@@ -380,9 +381,17 @@ class DialogPictureAdded(ModalDialog):
     log = logging.getLogger('DialogPictureAdded')
 
     def __init__(self, parent: tk.Tk, pic: Picture):
-        super().__init__(parent, 'Photo ajoutée en galerie')
-        self.pic = pic
         self.log.info(f'Constructor with {pic}')
+        self.pic = pic
+        self.editor = AutoEditor('Photo ajoutée', Picture, self.onSave)
+        super().__init__(parent, 'Photo ajoutée en galerie')
+
+    def onSave(self, pic: Picture):
+        pass
+
+    def loadData(self):
+        """Load user data."""
+        self.editor.loadData(self.pic)
 
     def createWidgets(self):
         # Left and right frames
@@ -391,6 +400,13 @@ class DialogPictureAdded(ModalDialog):
         self.frmLeft.pack( fill=tk.Y, side=tk.LEFT, pady=0)
         self.frmRight.pack(fill=tk.Y, side=tk.LEFT, pady=0, padx=0)
 
+        self.lblAdded = Label(self.frmLeft, f'La photo {self.pic.getFilename()}\na été ajoutée en galerie.').pack()
+        self.editor.addField('Nom',       Picture.getFilename)
+        self.editor.addField('Près de',   Picture.getCloseTo)
+        self.editor.addField('Lieu',      Picture.getLocationName)
+        self.editor.addField('Qualité',   Picture.getRating)
+        self.editor.addField('Remarques', Picture.getRemarks, length=512)
+        self.editor.createWidgets(self.frmLeft)
         self.btnExit = Button(self.frmRight, 'Fermer', self.exit, 'ok').pack()
 
     def __str__(self):
