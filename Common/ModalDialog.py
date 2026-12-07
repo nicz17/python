@@ -12,7 +12,7 @@ import logging
 class ModalDialog(object):
     log = logging.getLogger(__name__)
 
-    def __init__(self, parent: tk.Tk, title=None):
+    def __init__(self, parent: tk.Tk, title=None, size='600x400'):
         self.log.info(f'Open modal dialog window with title {title}')
 
         # The return value of the dialog.
@@ -21,7 +21,7 @@ class ModalDialog(object):
         self.root = tk.Toplevel(parent)
         if title is not None:
             self.root.title(title)
-        self.root.geometry('600x400')
+        self.root.geometry(size)
         self.createWidgets()
 
         # Modal window.
