@@ -30,6 +30,7 @@ from LatLonZoom import LatLon
 from ModalDialog import ModalDialog
 from NameGen import NameGen
 from Palette import Palette, BlueGoldPalette
+from simpleChart import SimpleBarChart
 from TabsApp import TabsApp, TabModule
 from Timer import Timer
 
@@ -717,6 +718,47 @@ class ModuleAnimationDemo(TabModule):
         self.btnRun.pack()
         self.progbar.createWidgets(self.frmTask, tk.LEFT)
 
+class DataDaily:
+    log = logging.getLogger('DataDaily')
+    def __init__(self, idx: int, value: int):
+        self.idx = idx
+        self.value = value
+    def getIdx(self) -> int:
+        return self.idx
+    def getValue(self) -> int:
+        return self.value
+    def __str__(self):
+        return f'DataDaily {self.idx}: {self.value}'
+
+class ModuleChartDemo(TabModule):
+    log = logging.getLogger('ModuleChartDemo')
+
+    def __init__(self, parent):
+        self.table = GridTable('Daily values', self.onSelection, 620)
+        self.chart = SimpleBarChart(cbkSelection=self.onSelection)
+        self.editor = AutoEditor('Selected value', DataDaily)
+        self.values = []
+        super().__init__(parent, 'Chart')
+
+    def onSelection(self, obj: DataDaily):
+        self.editor.loadData(obj)
+
+    def loadData(self):
+        for idx in range(31):
+            self.values.append(DataDaily(idx+1, random.randint(0, 20)))
+        self.table.loadData(self.values)
+        self.chart.loadData(self.values)
+
+    def createWidgets(self):
+        self.createLeftRightFrames()
+        self.table.addColumn('Jour', DataDaily.getIdx, 80)
+        self.table.addColumn('Valeur', DataDaily.getValue, 80)
+        self.table.createWidgets(self.frmLeft)
+        self.chart.createWidgets(self.frmRight)
+        self.editor.addField('Jour', DataDaily.getIdx)
+        self.editor.addField('Valeur', DataDaily.getValue)
+        self.editor.createWidgets(self.frmRight)
+
 class AppDemo(TabsApp):
     """Demo app for base widgets and other common classes."""
     def __init__(self):
@@ -732,6 +774,7 @@ class AppDemo(TabsApp):
         ModuleDateToolsDemo(self)
         ModuleMapDemo(self)
         ModuleAnimationDemo(self)
+        ModuleChartDemo(self)
 
 
 def main():
