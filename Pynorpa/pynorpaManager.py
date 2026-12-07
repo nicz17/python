@@ -339,7 +339,7 @@ class PynorpaManager():
         newTaxon.pictures.append(picture)
     
         # Update picture name and taxon in DB
-        picture.setFilename(newName)
+        picture.rename(newName)
         picture.setTaxon(newTaxon)
         self.pictureCache.reclassify(picture)
 

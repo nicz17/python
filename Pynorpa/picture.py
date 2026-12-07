@@ -44,8 +44,8 @@ class Picture():
         """Getter for filename"""
         return self.filename
 
-    def setFilename(self, filename: str):
-        """Setter for filename"""
+    def rename(self, filename: str):
+        """Change the picture filename."""
         self.filename = filename
 
     def getShotAt(self) -> datetime:
@@ -100,6 +100,12 @@ class Picture():
             if self.taxon.getNameFr() != self.taxon.getName():
                 result += f' ({self.taxon.getNameFr()})'
         return result
+
+    def getTaxonRank(self) -> str:
+        """Get the translated taxon rank."""
+        if self.taxon:
+            return self.getTaxon().getRankFr()
+        return None
     
     def getTaxon(self) -> 'Taxon':
         """Get the taxon object."""
