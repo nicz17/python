@@ -133,10 +133,10 @@ class AutoEditor:
         """Object modification callback."""
         self.enableWidgets()
 
-    def createWidgets(self, parent: ttk.Frame):
+    def createWidgets(self, parent: ttk.Frame, padx=0):
         """Creates a label and input widget for each field."""
         self.frmMain = ttk.LabelFrame(parent, text=self.title)
-        self.frmMain.pack()
+        self.frmMain.pack(padx=padx)
 
         self.frmFields = ttk.Frame(self.frmMain)
         self.frmFields.grid(row=0, column=0, padx=4, pady=4, sticky='we')
