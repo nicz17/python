@@ -426,6 +426,15 @@ class TextArea(BaseWidget):
     def getValue(self) -> str:
         """Get the current string value."""
         return self.oWidget.get(1.0, tk.END).strip()
+    
+    def hasChanges(self, object) -> bool:
+        """Check if this widget has changes from the specified object."""
+        if object:
+            objValue = self.mtdGetter(object)
+            widValue = self.getValue()
+            if (not objValue) and (not widValue):
+                return False
+        return super().hasChanges(object)
         
     def createWidgets(self, parent: tk.Frame, row: int, col: int, width=32):
         """Create widget in parent frame with grid layout."""
