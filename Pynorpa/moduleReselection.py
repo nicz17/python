@@ -22,12 +22,11 @@ import imageWidget
 from mapWidget import MapWidget
 from ModalDialog import ModalDialog
 from LatLonZoom import LatLonZoom
-from tkinter import messagebox as mb
 from taxon import Taxon, TaxonCache
 from Timer import Timer
 from autoEditor import AutoEditor
-
 from picture import Picture, PictureCache
+
 
 class ReselectionContext:
     """
@@ -130,10 +129,8 @@ class ModuleReselection(TabModule):
         dlgLocate = DialogLocate(self.window, self.photos)
         self.openModalDialog(dlgLocate)
 
-    def onPicAdded(self, pic=None):
-        """Display pic added confirmation dialog."""
-        if not pic:
-            pic = PictureCache().getLatest(1)[0]
+    def onPicAdded(self, pic: Picture):
+        """Display pic added confirmation dialog to edit remark and quality."""
         dlgPicAdded = DialogPictureAdded(self.window, pic)
         self.openModalDialog(dlgPicAdded)
 
@@ -147,12 +144,7 @@ class ModuleReselection(TabModule):
             self.app.showErrorMsg(exc)
         if pic is not None:
             self.photo.isAdded = True
-            taxon: Taxon
-            taxon = pic.getTaxon()
-            sTaxonDesc = f'{taxon.getRankFr()} {taxon.getNameFr()}'
-            msg = f'{pic.getFilename()}\n{sTaxonDesc}\nPrès de {pic.getLocationName()}\nQualité {pic.getRating()}'
-            mb.showinfo('Ajouté', 'Ajouté en galerie', detail=msg)
-            # TODO replace mb with dialog to edit remark and quality
+            self.onPicAdded(pic)
         self.enableWidgets()
 
     def onNavigateTaxon(self):
@@ -184,6 +176,7 @@ class ModuleReselection(TabModule):
         self.table.addContextMenuAction('Aller au taxon', self.onNavigateTaxon, 
                                         lambda obj: self.getPhotoTaxon(obj) is not None)
         # TODO addContextMenuAction('Ouvrir avec Gimp')
+        # TODO addContextMenuAction('Plein écran')
         # TODO addContextMenuAction('Localiser')
         self.imageWidget.createWidgets(self.frmRight)
         self.editor.createWidgets(self.frmRight)
@@ -194,7 +187,6 @@ class ModuleReselection(TabModule):
         self.btnLocate = self.addButton('Localiser', self.onLocate, 'location22', 'Dialogue de localisation fine')
         self.btnTaxon  = self.addButton('Taxon', self.onNavigateTaxon, 'nodes', 'Naviguer vers le taxon')
         self.btnAddPic = self.addButton('Ajouter', self.onAddPic, 'add', 'Ajouter cette photo en galerie')
-        self.btntestPicAdded = self.addButton('Test', self.onPicAdded, 'run', 'Test for new dialog')
         self.btnGoLast = IconButton(self.table.frmToolBar, 'go-down', 'Aller à la fin', self.onGoLast, 0, False)
         self.btnGoLast.lbl.pack(side=tk.RIGHT)
         self.enableWidgets()
@@ -382,12 +374,15 @@ class DialogPictureAdded(ModalDialog):
 
     def __init__(self, parent: tk.Tk, pic: Picture):
         self.log.info(f'Constructor with {pic}')
+        self.cache = PictureCache()
         self.pic = pic
         self.editor = AutoEditor('Photo ajoutée', Picture, self.onSave)
-        super().__init__(parent, 'Photo ajoutée en galerie')
+        super().__init__(parent, 'Photo ajoutée en galerie', '512x500+400+300')
 
     def onSave(self, pic: Picture):
-        pass
+        self.log.info(f'Updating {pic}')
+        self.cache.update(pic)
+        self.editor.loadData(pic)
 
     def loadData(self):
         """Load user data."""
@@ -396,18 +391,19 @@ class DialogPictureAdded(ModalDialog):
     def createWidgets(self):
         # Left and right frames
         self.frmLeft  = ttk.Frame(self.root)
-        self.frmRight = ttk.Frame(self.root)
-        self.frmLeft.pack( fill=tk.Y, side=tk.LEFT, pady=0)
-        self.frmRight.pack(fill=tk.Y, side=tk.LEFT, pady=0, padx=0)
+        self.frmLeft.pack(fill=tk.Y, side=tk.LEFT, padx=6, pady=0)
 
         self.lblAdded = Label(self.frmLeft, f'La photo {self.pic.getFilename()}\na été ajoutée en galerie.').pack()
+        self.editor.addField('Index',     Picture.getIdx)
         self.editor.addField('Nom',       Picture.getFilename)
         self.editor.addField('Près de',   Picture.getCloseTo)
         self.editor.addField('Lieu',      Picture.getLocationName)
+        self.editor.addField('Taxon',     Picture.getTaxonNames)
+        self.editor.addField('Rang',      Picture.getTaxonRank)
         self.editor.addField('Qualité',   Picture.getRating)
         self.editor.addField('Remarques', Picture.getRemarks, length=512)
-        self.editor.createWidgets(self.frmLeft)
-        self.btnExit = Button(self.frmRight, 'Fermer', self.exit, 'ok').pack()
+        self.editor.createWidgets(self.frmLeft, 6)
+        self.btnExit = Button(self.frmLeft, 'Fermer', self.exit, 'ok').pack()
 
     def __str__(self):
         return f'DialogPictureAdded {self.pic}'
