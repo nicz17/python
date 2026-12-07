@@ -153,8 +153,8 @@ class AutoEditor:
         self.btnSave.grid(0, 0)
         self.btnCancel = Button(self.frmButtons, 'Annuler', self.onCancel, 'cancel')
         self.btnCancel.grid(0, 1)
-        self.btnDelete = Button(self.frmButtons, 'Effacer', self.onDelete, 'delete')
-        self.btnDelete.grid(0, 2)
+        #self.btnDelete = Button(self.frmButtons, 'Effacer', self.onDelete, 'delete')
+        #self.btnDelete.grid(0, 2)
         self.enableWidgets()
 
     def getWidget(self, field: EditorField) -> BaseWidget:
@@ -199,7 +199,7 @@ class AutoEditor:
 
         self.btnSave.enableWidget(modified and valid)
         self.btnCancel.enableWidget(modified)
-        self.btnDelete.enableWidget(False)
+        #self.btnDelete.enableWidget(False)
         self.applyLabelColors()
 
     def __str__(self):

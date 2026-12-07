@@ -19,6 +19,7 @@ class SimpleBarChart:
         self.barw = 16
         self.yscale = 12.0
         self.colorfg = colorfg
+        self.colorbd = self.rgbToHex(self.darken(self.hexToRGB(colorfg)))
         self.data = None
 
     def onClick(self, event):
@@ -30,8 +31,10 @@ class SimpleBarChart:
             self.cbkSelection(value)
 
     def loadData(self, data):
+        self.canvas.delete('all')
+
         if not data or len(data) == 0:
-            self.log.error('No data to render')
+            self.log.info('No data to render')
             return
         
         self.data = data
@@ -41,17 +44,32 @@ class SimpleBarChart:
         self.yscale = self.height//ymax
         self.log.info(f'Rendering {len(data)} bars width {self.barw} scale {self.yscale}')
         for value in data:
-            x = self.barw*(value.getIdx() - xmin)
+            x = self.barw*(value.getIdx() - xmin) +1
             y = self.yscale*value.getValue()
             self.drawBar(x, y)
 
     def drawBar(self, x: int, y: int):
         if y <= 0:
             return
-        self.canvas.create_rectangle(x, self.height, x+self.barw, self.height-y, fill=self.colorfg, width=0)
+        self.canvas.create_rectangle(x, self.height, x+self.barw, self.height-y, 
+                                     fill=self.colorfg, width=1, outline=self.colorbd)
 
-    def createWidgets(self, parent: tk.Frame):
+    def hexToRGB(self, hex: str) -> tuple:
+        """Transform a hex color code to a RGB triplet."""
+        shex = hex.lstrip('#')
+        rgb = tuple(int(shex[i:i+2], 16) for i in (0, 2, 4))
+        return rgb
+
+    def rgbToHex(self, rgb: tuple) -> str:
+        """Transform an RGB tuple to a hex color code."""
+        return '#%02x%02x%02x' % (rgb[0], rgb[1], rgb[2])
+    
+    def darken(self, rgb: tuple, factor=0.8) -> tuple:
+        """Darken the RGB tuple by the specified factor."""
+        return tuple([int(factor*color) for color in rgb])
+
+    def createWidgets(self, parent: tk.Frame, padx=0, pady=0):
         self.canvas = tk.Canvas(parent, width=self.width, height=self.height)
         self.canvas.bind('<ButtonRelease-1>', self.onClick)
-        self.canvas.pack()
+        self.canvas.pack(padx=padx, pady=pady)
 

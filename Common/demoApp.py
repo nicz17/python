@@ -734,9 +734,9 @@ class ModuleChartDemo(TabModule):
     log = logging.getLogger('ModuleChartDemo')
 
     def __init__(self, parent):
-        self.table = GridTable('Daily values', self.onSelection, 620)
+        self.table = GridTable('Valeurs', self.onSelection, 680)
         self.chart = SimpleBarChart(cbkSelection=self.onSelection)
-        self.editor = AutoEditor('Selected value', DataDaily)
+        self.editor = AutoEditor('Valeur sélectionnée', DataDaily)
         self.values = []
         super().__init__(parent, 'Chart')
 
@@ -751,11 +751,11 @@ class ModuleChartDemo(TabModule):
 
     def createWidgets(self):
         self.createLeftRightFrames()
-        self.table.addColumn('Jour', DataDaily.getIdx, 80)
+        self.table.addColumn('Jour',   DataDaily.getIdx,   80)
         self.table.addColumn('Valeur', DataDaily.getValue, 80)
         self.table.createWidgets(self.frmLeft)
-        self.chart.createWidgets(self.frmRight)
-        self.editor.addField('Jour', DataDaily.getIdx)
+        self.chart.createWidgets(self.frmRight, pady=6)
+        self.editor.addField('Jour',   DataDaily.getIdx)
         self.editor.addField('Valeur', DataDaily.getValue)
         self.editor.createWidgets(self.frmRight)
 
