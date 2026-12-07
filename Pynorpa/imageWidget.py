@@ -165,6 +165,14 @@ class MultiImageWidget(ImageWidget):
         if self.cbkSelectImage:
             self.cbkSelectImage(obj)
 
+    def selectImage(self, obj):
+        """Display the specified image, if it is in our images."""
+        for i, file in enumerate(self.files):
+            if file == obj:
+                self.iSelected = i
+                self.loadImage()
+                return
+
     def onPrev(self):
         if self.iSelected is not None:
             self.iSelected = ((self.iSelected - 1) % self.size())

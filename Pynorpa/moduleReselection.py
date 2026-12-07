@@ -126,7 +126,7 @@ class ModuleReselection(TabModule):
 
     def onLocate(self):
         """Open a modal dialog to set photo locations."""
-        dlgLocate = DialogLocate(self.window, self.photos)
+        dlgLocate = DialogLocate(self.window, self.photos, None, self.photo)
         self.openModalDialog(dlgLocate)
 
     def onPicAdded(self, pic: Picture):
@@ -158,6 +158,16 @@ class ModuleReselection(TabModule):
         if len(self.photos) > 1:
             self.table.selectByIdx(self.photos[-1].getIdx())
 
+    def onFullScreenPic(self):
+        """Display selected picture fullscreen."""
+        cmd = f'eog {self.photo.getNameFull()} &'
+        self.manager.runSystemCommand(cmd)
+
+    def onOpenGimp(self):
+        """Edit the selected picture in Gimp."""
+        cmd = f'gimp {self.photo.getNameFull()} &'
+        self.manager.runSystemCommand(cmd)
+
     def getPhotoTaxon(self, photo=None) -> Taxon:
         """Find the selected PhotoInfo's taxon based on the filename."""
         taxon = None
@@ -175,9 +185,9 @@ class ModuleReselection(TabModule):
         self.table.createWidgets(self.frmLeft)
         self.table.addContextMenuAction('Aller au taxon', self.onNavigateTaxon, 
                                         lambda obj: self.getPhotoTaxon(obj) is not None)
-        # TODO addContextMenuAction('Ouvrir avec Gimp')
-        # TODO addContextMenuAction('Plein écran')
-        # TODO addContextMenuAction('Localiser')
+        self.table.addContextMenuAction('Ouvrir avec Gimp', self.onOpenGimp, lambda obj: True)
+        self.table.addContextMenuAction('Voir en plein écran', self.onFullScreenPic, lambda obj: True)
+        self.table.addContextMenuAction('Localisation fine', self.onLocate, lambda obj: True)
         self.imageWidget.createWidgets(self.frmRight)
         self.editor.createWidgets(self.frmRight)
         self.selector.createWidgets(self.frmRight)
@@ -251,17 +261,18 @@ class TaxonReselector(TaxonSelector):
 class DialogLocate(ModalDialog):
     log = logging.getLogger('DialogLocate')
 
-    def __init__(self, parent: tk.Tk, photos: list[PhotoInfo], defLocation = None):
+    def __init__(self, parent: tk.Tk, photos: list[PhotoInfo], defLocation=None, photo=None):
         self.photos = photos
-        self.photo = None
-        self.viewer = imageWidget.MultiImageWidget(None, self.onSelectPhoto)
+        self.photo = photo
+        self.viewer = imageWidget.MultiImageWidget(self.onSelectPhoto)
         self.map = MapWidget()
-        self.defLocation = defLocation
+        self.locCache = LocationCache.LocationCache()
+        self.defLocation = defLocation if defLocation else self.locCache.getDefaultLocation()
         self.lastCoords = None
         self.hasChanges = False
-        self.locCache = LocationCache.LocationCache()
-        super().__init__(parent, 'Localisation fine')
-        self.root.geometry('1150x600+300+150')
+        super().__init__(parent, 'Localisation fine', '1124x600+300+150')
+        if photo:
+            self.viewer.selectImage(photo)
 
     def onSelectPhoto(self, photo: PhotoInfo):
         """Photo selection callback."""
