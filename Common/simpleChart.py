@@ -25,13 +25,20 @@ class SimpleBarChart:
     def onClick(self, event):
         x = event.x
         ibar = x//self.barw
-        value = self.data[ibar]
+        value = self.data[ibar] if ibar < len(self.data) else None
         self.log.info(f'Clicked on chart at x={x} value {value}')
         if self.cbkSelection:
             self.cbkSelection(value)
 
     def loadData(self, data):
         self.canvas.delete('all')
+
+        # Draw chart border
+        colorbd = '#909090'
+        self.canvas.create_line(1, 1, 1, self.height, width=1, fill=colorbd)
+        self.canvas.create_line(self.width, 1, self.width, self.height, width=1, fill=colorbd)
+        self.canvas.create_line(1, 1, self.width, 1, width=1, fill=colorbd)
+        self.canvas.create_line(1, self.height, self.width, self.height, width=1, fill=colorbd)
 
         if not data or len(data) == 0:
             self.log.info('No data to render')
