@@ -388,7 +388,7 @@ class DialogPictureAdded(ModalDialog):
         self.cache = PictureCache()
         self.pic = pic
         self.editor = AutoEditor('Photo ajoutée', Picture, self.onSave)
-        super().__init__(parent, 'Photo ajoutée en galerie', '512x500+400+300')
+        super().__init__(parent, 'Photo ajoutée en galerie', '600x500+400+300')
 
     def onSave(self, pic: Picture):
         self.log.info(f'Updating {pic}')
@@ -401,14 +401,15 @@ class DialogPictureAdded(ModalDialog):
 
     def createWidgets(self):
         # Left and right frames
-        self.frmLeft  = ttk.Frame(self.root)
-        self.frmLeft.pack(fill=tk.Y, side=tk.LEFT, padx=6, pady=0)
+        self.frmLeft = ttk.Frame(self.root)
+        self.frmLeft.pack(fill=tk.BOTH, side=tk.LEFT, padx=6, pady=0)
 
         self.lblAdded = Label(self.frmLeft, f'La photo {self.pic.getFilename()}\na été ajoutée en galerie.').pack()
         self.editor.addField('Index',     Picture.getIdx)
         self.editor.addField('Nom',       Picture.getFilename)
         self.editor.addField('Près de',   Picture.getCloseTo)
         self.editor.addField('Lieu',      Picture.getLocationName)
+        self.editor.addField('Date',      Picture.getShotAt)
         self.editor.addField('Taxon',     Picture.getTaxonNames)
         self.editor.addField('Rang',      Picture.getTaxonRank)
         self.editor.addField('Qualité',   Picture.getRating)
