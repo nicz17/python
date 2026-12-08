@@ -43,6 +43,7 @@ class DataDemo:
         self.desc = desc
         self.text = text
         self.at = 1000*(1650000 + 200000*random.random())
+        self.dtat = DateTools.timestampToDatetimeUTC(self.at)
         self.score = random.randint(1, 100)
 
     def getIdx(self) -> str:
@@ -65,6 +66,9 @@ class DataDemo:
     
     def getAt(self) -> float:
         return self.at
+
+    def getDtAt(self) -> datetime.datetime:
+        return self.dtat
 
     def setAt(self, at: float):
         self.at = at
@@ -639,6 +643,7 @@ class ModuleGridTableDemo(TabModule):
         self.autoed.addField('Description', DataDemo.getDesc)
         self.autoed.addField('Texte', DataDemo.getText, length=256)
         self.autoed.addField('Date', DataDemo.getAt)
+        self.autoed.addField('Datetime', DataDemo.getDtAt)
         self.autoed.addField('Futur', DataDemo.isFuture)
         self.autoed.addField('Score', DataDemo.getScore, unit='%')
         self.autoed.createWidgets(self.frmRight)

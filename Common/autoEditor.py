@@ -6,6 +6,7 @@ __author__ = "Nicolas Zwahlen"
 __copyright__ = "Copyright 2026 N. Zwahlen"
 __version__ = "1.0.0"
 
+import datetime as dt
 import logging
 from tkinter import ttk
 
@@ -143,7 +144,7 @@ class AutoEditor:
 
         for row, field in enumerate(self.getFields()):
             field.widLabel = Label(self.frmFields, field.label)
-            field.widLabel.widget.grid(row=row, column=0, sticky='w', padx=0)
+            field.widLabel.widget.grid(row=row, column=0, sticky='nw', padx=0)
             field.widValue = self.getWidget(field)
             field.widValue.createWidgets(self.frmFields, row, 1)
 
@@ -182,8 +183,14 @@ class AutoEditor:
                 return DateTimeReadOnly(field.label, field.mtdGetter)
             else:
                 return DateTime(self.onModified, field.mtdGetter)
+        elif type == dt.datetime:
+            if field.isReadOnly():
+                return DateTimeReadOnly(field.label, field.mtdGetter)
+            else:
+                return DateTime(self.onModified, field.mtdGetter)
         else:
             self.log.error(f'Unhandled return type {type} for {field}')
+            return TextReadOnly(field.label, field.mtdGetter)
         return None
 
     def enableWidgets(self):
