@@ -173,7 +173,7 @@ class TableWithColumns(BaseTable):
 
     def selectRow(self, idxRow):
         """Set the selection at the specified row."""
-        if idxRow:
+        if idxRow is not None and idxRow >= 0:
             self.tree.see(idxRow)
             self.tree.focus(idxRow)
             self.tree.selection_set(idxRow)
@@ -185,6 +185,7 @@ class TableWithColumns(BaseTable):
             if obj.getIdx() == idx:
                 self.selectRow(idxRow)
                 return
+        self.log.info(f'Could not find row with idx {idx}')
 
         
 class AdvTable(TableWithColumns):
