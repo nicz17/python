@@ -20,6 +20,7 @@ class SimpleBarChart:
         self.yscale = 12.0
         self.xmargin = 0
         self.colorfg = colorfg
+        self.colorbg = '#f6f4f2'
         self.colorbd = self.rgbToHex(self.darken(self.hexToRGB(colorfg)))
         self.data = None
 
@@ -35,7 +36,7 @@ class SimpleBarChart:
         self.canvas.delete('all')
 
         # Draw chart border
-        colorbd = '#909090'
+        colorbd = '#e6e4e2'
         self.canvas.create_line(1, 1, 1, self.height, width=1, fill=colorbd)
         self.canvas.create_line(self.width, 1, self.width, self.height, width=1, fill=colorbd)
         self.canvas.create_line(1, 1, self.width, 1, width=1, fill=colorbd)
@@ -78,7 +79,7 @@ class SimpleBarChart:
         return tuple([int(factor*color) for color in rgb])
 
     def createWidgets(self, parent: tk.Frame, padx=0, pady=0):
-        self.canvas = tk.Canvas(parent, width=self.width, height=self.height)
+        self.canvas = tk.Canvas(parent, width=self.width, height=self.height, bg=self.colorbg)
         self.canvas.bind('<ButtonRelease-1>', self.onClick)
         self.canvas.pack(padx=padx, pady=pady)
 
