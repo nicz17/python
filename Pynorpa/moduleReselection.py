@@ -26,6 +26,7 @@ from taxon import Taxon, TaxonCache
 from Timer import Timer
 from autoEditor import AutoEditor
 from picture import Picture, PictureCache
+from pynorpaWidgets import MonthPicCount, MonthPicCountChart
 
 
 class ReselectionContext:
@@ -54,6 +55,7 @@ class ModuleReselection(TabModule):
         self.imageWidget = imageWidget.ImageWidget()
         self.editor = PhotoEditorReselection()
         self.selector = TaxonReselector(self.onRename)
+        self.chart = MonthPicCountChart(self.onSelectPicCount)
         self.dirSelector = DirectorySelector(self.onSelectDir)
         self.manager = PynorpaManager()
         self.photos = []
@@ -82,6 +84,7 @@ class ModuleReselection(TabModule):
         self.photos = sorted(self.photos, key=lambda pic: pic.tShotAt)
         self.photo = None
         self.table.loadData(self.photos)
+        self.chart.loadData(self.dirSelector.getMonth(), self.dirSelector.getYear(), self.photos)
         self.setLoadingIcon(True)
         self.app.setStatus(f'Chargé {self.dir}')
         self.table.setCount(timer)
@@ -118,6 +121,11 @@ class ModuleReselection(TabModule):
         self.editor.loadData(photo)
         self.selector.loadData(photo)
         self.enableWidgets()
+
+    def onSelectPicCount(self, count: MonthPicCount):
+        self.log.info(f'Selected chart {count}')
+        if count and count.firstPic:
+            self.table.selectByIdx(count.firstPic.getIdx())
 
     def onRename(self, photo):
         """Callback after selected photo was renamed."""
@@ -192,6 +200,7 @@ class ModuleReselection(TabModule):
         self.editor.createWidgets(self.frmRight)
         self.selector.createWidgets(self.frmRight)
         self.dirSelector.createWidgets(self.frmRight)
+        self.chart.createWidgets(self.frmRight)
 
         # Buttons
         self.btnLocate = self.addButton('Localiser', self.onLocate, 'location22', 'Dialogue de localisation fine')
