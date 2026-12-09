@@ -18,13 +18,14 @@ class SimpleBarChart:
         self.height = height
         self.barw = 16
         self.yscale = 12.0
+        self.xmargin = 0
         self.colorfg = colorfg
         self.colorbd = self.rgbToHex(self.darken(self.hexToRGB(colorfg)))
         self.data = None
 
     def onClick(self, event):
         x = event.x
-        ibar = x//self.barw
+        ibar = (x-self.xmargin)//self.barw
         value = self.data[ibar] if ibar < len(self.data) else None
         self.log.info(f'Clicked on chart at x={x} value {value}')
         if self.cbkSelection:
@@ -46,12 +47,13 @@ class SimpleBarChart:
         
         self.data = data
         self.barw = self.width//len(data)
+        self.xmargin = (self.width - len(data)*self.barw)//2
         xmin = min([v.getIdx() for v in data])
         ymax = max([v.getValue() for v in data])
-        self.yscale = self.height//ymax
-        self.log.info(f'Rendering {len(data)} bars width {self.barw} scale {self.yscale}')
+        self.yscale = (self.height-3)/ymax
+        self.log.info(f'Rendering {len(data)} bars width {self.barw} scale {self.yscale} xmargin {self.xmargin}')
         for value in data:
-            x = self.barw*(value.getIdx() - xmin) +1
+            x = self.barw*(value.getIdx() - xmin) + self.xmargin
             y = self.yscale*value.getValue()
             self.drawBar(x, y)
 
