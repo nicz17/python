@@ -26,10 +26,10 @@ class TabsApp(BaseApp):
         self.frmTop.pack(fill=tk.BOTH, side=tk.TOP)
         self.frmButtons = ttk.Frame(master=self.frmTop, width=100, height=800)
         self.frmButtons.pack(fill=tk.Y, side=tk.LEFT)
-        self.frmBottom = ttk.Frame(master=self.window, width=1200, height=50)
+        self.frmBottom = ttk.Frame(master=self.window, width=1200, height=30)
         self.frmBottom.pack(fill=tk.X, side=tk.BOTTOM)
         
-        self.tabControl = ttk.Notebook(self.frmTop, height=940)
+        self.tabControl = ttk.Notebook(self.frmTop, height=960)
         self.tabControl.pack(expand=1, fill=tk.BOTH, pady=3, padx=5)
         self.tabControl.bind("<<NotebookTabChanged>>", self.onTabSelection)
 

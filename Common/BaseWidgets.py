@@ -142,9 +142,9 @@ class Label:
         """Returns the internal ttk label widget."""
         return self.widget
     
-    def pack(self) -> 'Label':
+    def pack(self, padx=4, pady=4, side=tk.LEFT) -> 'Label':
         """Default widget pack."""
-        self.widget.pack(padx=4, pady=4)
+        self.widget.pack(padx=padx, pady=pady, side=side)
         #self.widget.pack(fill=tk.X, padx=4, pady=4)
         return self
     
