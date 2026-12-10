@@ -338,7 +338,7 @@ class TaxonSelector:
     def createWidgets(self, parent: tk.Frame):
         """Create user widgets."""
         self.frmSelect = ttk.LabelFrame(parent, text='Sélection de taxon')
-        self.frmSelect.pack(side=tk.TOP, anchor=tk.N, fill=tk.X, expand=False, pady=5)
+        self.frmSelect.pack(side=tk.TOP, anchor=tk.N, fill=tk.X, expand=False, pady=4)
 
         self.txtInput = ttk.Entry(self.frmSelect, width=50)
         self.txtInput.pack(fill=tk.X, padx=3)
