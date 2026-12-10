@@ -42,7 +42,7 @@ class SimpleBarChart:
 
     def getValueAt(self, x: int) -> object:
         ibar = (x-self.xmargin)//self.barw
-        return self.data[ibar] if ibar < len(self.data) else None
+        return self.data[ibar] if ibar >= 0 and ibar < len(self.data) else None
 
     def loadData(self, data):
         self.canvas.delete('all')
