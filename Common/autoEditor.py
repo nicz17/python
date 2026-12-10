@@ -53,6 +53,7 @@ class AutoEditor:
         self.cbkSave = cbkSave
         self.fields = []
         self.object = None
+        self.readonly = True
 
     def addField(self, label: str, mtdGetter, unit=None, length=None):
         """Add an editor field for the specified getter."""
@@ -147,15 +148,18 @@ class AutoEditor:
             field.widLabel.widget.grid(row=row, column=0, sticky='nw', padx=0)
             field.widValue = self.getWidget(field)
             field.widValue.createWidgets(self.frmFields, row, 1)
+            self.readonly = self.readonly and field.isReadOnly()
 
-        self.frmButtons = ttk.Frame(self.frmMain)
-        self.frmButtons.grid(row=1, column=0, padx=4, pady=4)
-        self.btnSave = Button(self.frmButtons, 'Sauver', self.onSave, 'filesave')
-        self.btnSave.grid(0, 0)
-        self.btnCancel = Button(self.frmButtons, 'Annuler', self.onCancel, 'cancel')
-        self.btnCancel.grid(0, 1)
-        #self.btnDelete = Button(self.frmButtons, 'Effacer', self.onDelete, 'delete')
-        #self.btnDelete.grid(0, 2)
+        if not self.readonly:
+            self.frmButtons = ttk.Frame(self.frmMain)
+            self.frmButtons.grid(row=1, column=0, padx=4, pady=4)
+            self.btnSave = Button(self.frmButtons, 'Sauver', self.onSave, 'filesave')
+            self.btnSave.grid(0, 0)
+            self.btnCancel = Button(self.frmButtons, 'Annuler', self.onCancel, 'cancel')
+            self.btnCancel.grid(0, 1)
+            #self.btnDelete = Button(self.frmButtons, 'Effacer', self.onDelete, 'delete')
+            #self.btnDelete.grid(0, 2)
+
         self.enableWidgets()
 
     def getWidget(self, field: EditorField) -> BaseWidget:
@@ -204,9 +208,11 @@ class AutoEditor:
             if isinstance(field.widValue, TextArea):
                 field.widValue.resetModified()
 
-        self.btnSave.enableWidget(modified and valid)
-        self.btnCancel.enableWidget(modified)
-        #self.btnDelete.enableWidget(False)
+        if not self.readonly:
+            self.btnSave.enableWidget(modified and valid)
+            self.btnCancel.enableWidget(modified)
+            #self.btnDelete.enableWidget(False)
+            
         self.applyLabelColors()
 
     def __str__(self):
