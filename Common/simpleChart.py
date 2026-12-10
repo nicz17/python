@@ -12,8 +12,9 @@ import tkinter as tk
 class SimpleBarChart:
     log = logging.getLogger('SimpleBarChart')
 
-    def __init__(self, width=600, height=400, colorfg='#10d020', cbkSelection=None):
+    def __init__(self, width=600, height=400, colorfg='#10d020', cbkSelection=None, cbkHover=None):
         self.cbkSelection = cbkSelection
+        self.cbkHover = cbkHover
         self.width = width
         self.height = height
         self.barw = 16
@@ -23,14 +24,25 @@ class SimpleBarChart:
         self.colorbg = '#f6f4f2'
         self.colorbd = self.rgbToHex(self.darken(self.hexToRGB(colorfg)))
         self.data = None
+        self.hover = None
 
     def onClick(self, event):
-        x = event.x
-        ibar = (x-self.xmargin)//self.barw
-        value = self.data[ibar] if ibar < len(self.data) else None
-        self.log.info(f'Clicked on chart at x={x} value {value}')
+        value = self.getValueAt(event.x)
+        self.log.info(f'Clicked on chart at x={event.x} value {value}')
         if self.cbkSelection:
             self.cbkSelection(value)
+
+    def onHover(self, event):
+        value = self.getValueAt(event.x)
+        if value != self.hover:
+            self.hover = value
+            self.log.debug(f'Hover over {value}')
+            if self.cbkHover:
+                self.cbkHover(self.hover)
+
+    def getValueAt(self, x: int) -> object:
+        ibar = (x-self.xmargin)//self.barw
+        return self.data[ibar] if ibar < len(self.data) else None
 
     def loadData(self, data):
         self.canvas.delete('all')
@@ -81,5 +93,6 @@ class SimpleBarChart:
     def createWidgets(self, parent: tk.Frame, padx=0, pady=0):
         self.canvas = tk.Canvas(parent, width=self.width, height=self.height, bg=self.colorbg)
         self.canvas.bind('<ButtonRelease-1>', self.onClick)
+        self.canvas.bind('<Motion>', self.onHover)
         self.canvas.pack(padx=padx, pady=pady)
 

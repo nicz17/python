@@ -740,13 +740,16 @@ class ModuleChartDemo(TabModule):
 
     def __init__(self, parent):
         self.table = GridTable('Valeurs', self.onSelection, 680)
-        self.chart = SimpleBarChart(cbkSelection=self.onSelection)
+        self.chart = SimpleBarChart(600, 400, '#4060d0', self.onSelection, self.onHover)
         self.editor = AutoEditor('Valeur sélectionnée', DataDaily)
         self.values = []
         super().__init__(parent, 'Chart')
 
     def onSelection(self, obj: DataDaily):
         self.editor.loadData(obj)
+
+    def onHover(self, obj: DataDaily):
+        self.lblHover.setText(f'Hover on {obj}')
 
     def loadData(self):
         for idx in range(31):
@@ -759,7 +762,10 @@ class ModuleChartDemo(TabModule):
         self.table.addColumn('Jour',   DataDaily.getIdx,   80)
         self.table.addColumn('Valeur', DataDaily.getValue, 80)
         self.table.createWidgets(self.frmLeft)
-        self.chart.createWidgets(self.frmRight, pady=6)
+
+        self.chart.createWidgets(self.frmRight, pady=12)
+        self.lblHover = Label(self.frmRight, 'Hover on chart').pack()
+        self.lblHover.setColor('gray')
         self.editor.addField('Jour',   DataDaily.getIdx)
         self.editor.addField('Valeur', DataDaily.getValue)
         self.editor.createWidgets(self.frmRight)
