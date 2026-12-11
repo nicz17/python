@@ -22,6 +22,7 @@ from BaseWidgets import BaseEditor, Button, MonthYearSelector
 from PhotoInfo import PhotoInfo
 from picture import PictureCache
 from pynorpaManager import PynorpaManager
+from pynorpaWidgets import MonthPicCount, MonthPicCountChart
 from selectionParser import SelectionParser
 from selectionParsingDialog import SelectionParsingDialog
 from TabsApp import TabModule, TabsApp
@@ -44,6 +45,7 @@ class ModuleSelection(TabModule):
         self.editor = PhotoEditor()
         self.selector = TaxonSelector()
         self.dirSelector = DirectorySelector(self.onSelectDir, 'orig')
+        self.chart = MonthPicCountChart(self.onSelectPicCount)
         self.locationCache = LocationCache.LocationCache()
         self.manager = PynorpaManager()
         super().__init__(parent, 'Sélection')
@@ -76,6 +78,7 @@ class ModuleSelection(TabModule):
                 photo.setCloseTo(self.locationCache.getClosest(photo.lat, photo.lon))
             self.photos.append(photo)
         self.table.loadData(self.photos)
+        self.chart.loadData(self.dirSelector.getMonth(), self.dirSelector.getYear(), self.photos)
         self.setLoadingIcon(True)
         self.app.setStatus(f'Chargé {self.dir} en {timer.getElapsed()}')
         self.table.setCount(timer)
@@ -118,6 +121,11 @@ class ModuleSelection(TabModule):
         self.imageWidget.loadThumb(photo)
         self.editor.loadData(photo)
         self.selector.loadData(photo)
+
+    def onSelectPicCount(self, count: MonthPicCount):
+        self.log.info(f'Selected chart {count}')
+        if count and count.firstPic:
+            self.table.selectByIdx(count.firstPic.getIdx())
 
     def onSelectDir(self, dir: str):
         """Change the photos directory and reload our data."""
@@ -164,6 +172,7 @@ class ModuleSelection(TabModule):
         self.editor.createWidgets(self.frmRight)
         self.selector.createWidgets(self.frmRight)
         self.dirSelector.createWidgets(self.frmRight)
+        self.chart.createWidgets(self.frmRight)
 
         # Buttons frame
         self.frmButtons = ttk.Frame(self.frmLeft, padding=5)
