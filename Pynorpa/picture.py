@@ -52,9 +52,9 @@ class Picture():
         """Getter for shotAt"""
         return self.shotAt
 
-    def setShotAt(self, shotAt: datetime):
-        """Setter for shotAt"""
-        self.shotAt = shotAt
+    # def setShotAt(self, shotAt: datetime):
+    #     """Setter for shotAt"""
+    #     self.shotAt = shotAt
 
     def getShotAtFmtDMY(self) -> str:
         """Get shot-at date formatted as d.m.y"""
