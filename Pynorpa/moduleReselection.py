@@ -413,7 +413,7 @@ class DialogPictureAdded(ModalDialog):
         self.frmLeft = ttk.Frame(self.root)
         self.frmLeft.pack(fill=tk.BOTH, side=tk.LEFT, padx=6, pady=0)
 
-        self.lblAdded = Label(self.frmLeft, f'La photo {self.pic.getFilename()}\na été ajoutée en galerie.').pack()
+        self.lblAdded = Label(self.frmLeft, f'La photo {self.pic.getFilename()}\na été ajoutée en galerie.').pack(side=tk.TOP)
         self.editor.addField('Index',     Picture.getIdx)
         self.editor.addField('Nom',       Picture.getFilename)
         self.editor.addField('Près de',   Picture.getCloseTo)
