@@ -7,8 +7,10 @@ __copyright__ = "Copyright 2026 N. Zwahlen"
 __version__ = "1.0.0"
 
 import logging
-from pathlib import Path
+import os
 import pandas as pd
+
+from pathlib import Path
 
 
 class AsclepyosException(Exception):
@@ -40,9 +42,13 @@ class AsclepyosManager:
         """Read weight data from CSV file."""
         filename = f'{Path.home()}/Documents/poids.csv'
         self.log.info(f'Loading weight data from {filename}')
+        if not os.path.exists(filename):
+            self.log.error(f'No such file: {filename}')
+            raise AsclepyosException(f'No such file: {filename}')
+        
         df = pd.read_csv(filename, sep=';')
         self.log.info(df)
-        self.log.info(f'Mean weight: {df["poids"].mean()}kg')
+        self.log.info(f'Mean weight: {df["poids"].mean():.1f}kg')
 
     def __str__(self):
         return 'AsclepyosManager'
