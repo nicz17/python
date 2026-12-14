@@ -9,6 +9,8 @@ __copyright__ = "Copyright 2026 N. Zwahlen"
 __version__ = "1.0.0"
 
 import logging
+
+from moduleInput import ModuleInput
 from TabsApp import TabsApp
 
 
@@ -23,6 +25,8 @@ class AsclepyosApp(TabsApp):
         sGeometry = f'{self.iWidth}x{self.iHeight}'
         super().__init__('Asclepyos App', sGeometry)
         self.log.info('Welcome to Asclepyos v' + __version__)
+
+        ModuleInput(self)
 
 
 def configureLogging():
