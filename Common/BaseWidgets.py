@@ -263,14 +263,15 @@ class FloatInput(IntInput):
     def __init__(self, cbkModified, mtdGetter, unit=None, precision=2):
         """Constructor with modification callback."""
         super().__init__(cbkModified, mtdGetter, unit)
-        self.precision = precision
+        self.precision = precision if precision is not None else 2
 
     def setValue(self, object):
         """Set the integer value."""
         self.oWidget.delete(0, tk.END)
         value = self.getObjectValue(object)
         if value is not None:
-            self.oWidget.insert(0, f'{value}')
+            sValue = f"{value:1.{self.precision}f}"
+            self.oWidget.insert(0, sValue)
 
     def getValue(self) -> float:
         """Get the current float value."""
