@@ -37,7 +37,7 @@ class ModuleInput(TabModule):
         """Create user widgets."""
         self.createLeftRightFrames()
         self.editor.addField('Date', WeightValue.getAt)
-        self.editor.addField('Poids', WeightValue.getValue, 'kg')
+        self.editor.addField('Poids', WeightValue.getValue, 'kg', 1)
         self.editor.addField('Remarque', WeightValue.getComment)
         self.editor.createWidgets(self.frmLeft)
 
