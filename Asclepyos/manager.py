@@ -38,7 +38,7 @@ class AsclepyosManager:
         """Initialize members."""
         pass
 
-    def loadWeightData(self):
+    def loadWeightData(self) -> pd.DataFrame:
         """Read weight data from CSV file."""
         filename = f'{Path.home()}/Documents/poids.csv'
         self.log.info(f'Loading weight data from {filename}')
@@ -49,6 +49,7 @@ class AsclepyosManager:
         df = pd.read_csv(filename, sep=';')
         self.log.info(df)
         self.log.info(f'Mean weight: {df["poids"].mean():.1f}kg')
+        return df
 
     def __str__(self):
         return 'AsclepyosManager'

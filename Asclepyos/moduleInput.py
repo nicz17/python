@@ -8,11 +8,14 @@ __version__ = "1.0.0"
 
 import logging
 import DateTools
+import matplotlib.dates as dates
 
-from manager import AsclepyosManager, AsclepyosException
 from autoEditor import AutoEditor
-from TabsApp import TabsApp, TabModule
+from manager import AsclepyosManager, AsclepyosException
 from weight import WeightValue
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+from matplotlib.figure import Figure
+from TabsApp import TabsApp, TabModule
 
 
 class ModuleInput(TabModule):
@@ -32,6 +35,17 @@ class ModuleInput(TabModule):
     def loadData(self):
         value = WeightValue(DateTools.nowDatetime(), 82.4, None)
         self.editor.loadData(value)
+        try:
+            df = self.manager.loadWeightData()
+            fig = Figure(figsize=(6,4), dpi=100)
+            ax = fig.add_subplot(111)
+            ax.xaxis.set_major_formatter(dates.DateFormatter("%m.%d"))
+            df.plot(x='date', y='poids', yerr='inc', ax=ax, legend=False)
+
+            canvas = FigureCanvasTkAgg(fig, master=self.frmRight)
+            canvas.get_tk_widget().pack()
+        except AsclepyosException:
+            self.log.error('Failed to load dataframe')
     
     def createWidgets(self):
         """Create user widgets."""
