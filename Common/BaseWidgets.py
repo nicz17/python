@@ -255,6 +255,41 @@ class IntInput(BaseWidget):
     
     def __str__(self) -> str:
         return 'IntInput'
+
+class FloatInput(IntInput):
+    """An float input widget based on ttk.Entry."""
+    log = logging.getLogger('FloatInput')
+
+    def __init__(self, cbkModified, mtdGetter, unit=None, precision=2):
+        """Constructor with modification callback."""
+        super().__init__(cbkModified, mtdGetter, unit)
+        self.precision = precision
+
+    def setValue(self, object):
+        """Set the integer value."""
+        self.oWidget.delete(0, tk.END)
+        value = self.getObjectValue(object)
+        if value is not None:
+            self.oWidget.insert(0, f'{value}')
+
+    def getValue(self) -> float:
+        """Get the current float value."""
+        value = None
+        sValue = self.oWidget.get().strip()
+        if sValue:
+            value = float(sValue)
+        return value
+
+    def cbkValidate(self, input: str) -> bool:
+        """Check if input is a digit or empty."""
+        try:
+            val = float(input)
+            return True
+        except ValueError:
+            return False
+    
+    def __str__(self) -> str:
+        return 'FloatInput'
     
 class SpinBox(BaseWidget):
     """An Integer selector from a range."""

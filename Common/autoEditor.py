@@ -15,6 +15,7 @@ from BaseWidgets import (
     CheckBox, 
     DateTime, DateTimeReadOnly, 
     IntInput, IntReadOnly,
+    FloatInput,
     TextArea, TextReadOnly, TextInput
 )
 
@@ -166,7 +167,7 @@ class AutoEditor:
         """Find the edition widget to use for the field."""
         name = field.mtdGetter.__name__
         type = field.mtdGetter.__annotations__["return"]
-        self.log.debug(f'Getting widget for {field} {name} {type}')
+        self.log.info(f'Getting widget for {field} {name} {type}')
         if type == str:
             if field.isReadOnly():
                 return TextReadOnly(field.label, field.mtdGetter)
@@ -184,9 +185,9 @@ class AutoEditor:
                 return IntInput(self.onModified, field.mtdGetter, field.unit)
         elif type == float:
             if field.isReadOnly():
-                return DateTimeReadOnly(field.label, field.mtdGetter)
+                return IntReadOnly(field.label, field.mtdGetter)
             else:
-                return DateTime(self.onModified, field.mtdGetter)
+                return FloatInput(self.onModified, field.mtdGetter, field.unit, field.length)
         elif type == dt.datetime:
             if field.isReadOnly():
                 return DateTimeReadOnly(field.label, field.mtdGetter)
@@ -195,7 +196,6 @@ class AutoEditor:
         else:
             self.log.error(f'Unhandled return type {type} for {field}')
             return TextReadOnly(field.label, field.mtdGetter)
-        return None
 
     def enableWidgets(self):
         """Enable or disable the widgets."""
