@@ -47,7 +47,8 @@ class AsclepyosManager:
             raise AsclepyosException(f'No such file: {filename}')
         
         df = pd.read_csv(filename, sep=';')
-        self.log.info(df)
+        df['date'] = pd.to_datetime(df['date'])
+        self.log.debug(df)
         self.log.info(f'Mean weight: {df["poids"].mean():.1f}kg')
         return df
 

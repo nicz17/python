@@ -8,7 +8,8 @@ __version__ = "1.0.0"
 
 import logging
 import DateTools
-import matplotlib.dates as dates
+import matplotlib.dates as mpldates
+#import matplotlib.pyplot as plt
 
 from autoEditor import AutoEditor
 from manager import AsclepyosManager, AsclepyosException
@@ -39,7 +40,9 @@ class ModuleInput(TabModule):
             df = self.manager.loadWeightData()
             fig = Figure(figsize=(6,4), dpi=100)
             ax = fig.add_subplot(111)
-            ax.xaxis.set_major_formatter(dates.DateFormatter("%m.%d"))
+            ax.set_facecolor("#e6f7ff")
+            #plt.gcf().set_facecolor("red")
+            ax.xaxis.set_major_formatter(mpldates.DateFormatter("%d.%m"))
             df.plot(x='date', y='poids', yerr='inc', ax=ax, legend=False)
 
             canvas = FigureCanvasTkAgg(fig, master=self.frmRight)
