@@ -167,7 +167,7 @@ class AutoEditor:
         """Find the edition widget to use for the field."""
         name = field.mtdGetter.__name__
         type = field.mtdGetter.__annotations__["return"]
-        self.log.info(f'Getting widget for {field} {name} {type}')
+        self.log.debug(f'Getting widget for {field} {name} {type}')
         if type == str:
             if field.isReadOnly():
                 return TextReadOnly(field.label, field.mtdGetter)
