@@ -9,7 +9,6 @@ __version__ = "1.0.0"
 import logging
 import DateTools
 import matplotlib.dates as mpldates
-#import matplotlib.pyplot as plt
 
 from autoEditor import AutoEditor
 from manager import AsclepyosManager, AsclepyosException
@@ -31,17 +30,20 @@ class ModuleInput(TabModule):
         super().__init__(parent, 'Saisie')
 
     def onSave(self, value: WeightValue):
+        """Save a new weight value."""
         self.log.info(f'Saving {value}')
+        self.manager.saveWeightValue(value)
+        self.editor.loadData(value)
 
     def loadData(self):
-        value = WeightValue(DateTools.nowDatetime(), 82.4, None)
+        latest = self.manager.getLatestWeight()
+        value = WeightValue(DateTools.nowDatetime(), latest, None)
         self.editor.loadData(value)
         try:
-            df = self.manager.loadWeightData()
+            df = self.manager.getWeightData()
             fig = Figure(figsize=(6,4), dpi=100)
             ax = fig.add_subplot(111)
             ax.set_facecolor("#e6f7ff")
-            #plt.gcf().set_facecolor("red")
             ax.xaxis.set_major_formatter(mpldates.DateFormatter("%d.%m"))
             df.plot(x='date', y='poids', yerr='inc', ax=ax, legend=False)
 

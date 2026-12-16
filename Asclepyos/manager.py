@@ -11,6 +11,7 @@ import os
 import pandas as pd
 
 from pathlib import Path
+from weight import WeightValue
 
 
 class AsclepyosException(Exception):
@@ -36,21 +37,46 @@ class AsclepyosManager:
 
     def init(self):
         """Initialize members."""
-        pass
+        self.dfWeight = None
+        self.csvfile = f'{Path.home()}/Documents/poids.csv'
 
     def loadWeightData(self) -> pd.DataFrame:
         """Read weight data from CSV file."""
-        filename = f'{Path.home()}/Documents/poids.csv'
-        self.log.info(f'Loading weight data from {filename}')
-        if not os.path.exists(filename):
-            self.log.error(f'No such file: {filename}')
-            raise AsclepyosException(f"Le fichier {filename} n'existe pas")
+        self.log.info(f'Loading weight data from {self.csvfile}')
+        if not os.path.exists(self.csvfile):
+            self.log.error(f'No such file: {self.csvfile}')
+            raise AsclepyosException(f"Le fichier {self.csvfile} n'existe pas")
         
-        df = pd.read_csv(filename, sep=';')
+        df = pd.read_csv(self.csvfile, sep=';')
         df['date'] = pd.to_datetime(df['date'])
+        self.dfWeight = df
+        self.log.info(f'Loaded dataframe with {df.size} rows')
         self.log.debug(df)
         self.log.info(f'Mean weight: {df["poids"].mean():.1f}kg')
-        return df
+        self.log.info(f'Latest weight: {df["poids"].iloc[-1]:.1f}kg')
+
+    def getWeightData(self) -> pd.DataFrame:
+        """Get the weight dataframe."""
+        if self.dfWeight is None:
+            self.loadWeightData()
+        return self.dfWeight
+
+    def saveWeightValue(self, value: WeightValue):
+        """Save a new weight value to dataframe and CSV file."""
+        self.log.info(f'Saving {value}')
+        if self.dfWeight is not None:
+            row = [value.at, value.value, 0.1, value.comment]
+            self.dfWeight.loc[len(self.dfWeight)] = row
+            self.log.info(self.dfWeight)
+            self.dfWeight.to_csv(self.csvfile, sep=';', index=False, 
+                                 date_format='%Y.%m.%d %H:%M')
+
+    def getLatestWeight(self) -> float:
+        """Return latest weight value in dataframe."""
+        if self.dfWeight is None:
+            self.loadWeightData()
+        if self.dfWeight is not None:
+            return self.dfWeight["poids"].iloc[-1]
 
     def __str__(self):
         return 'AsclepyosManager'
