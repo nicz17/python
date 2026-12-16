@@ -6,10 +6,11 @@ __author__ = "Nicolas Zwahlen"
 __copyright__ = "Copyright 2023 N. Zwahlen"
 __version__ = "1.0.0"
 
+import logging
 import tkinter as tk
 from tkinter import ttk
-import logging
-from BaseApp import *
+from BaseApp import BaseApp
+from BaseWidgets import Label
 
 class TabsApp(BaseApp):
     """Subclass of BaseApp using tabbed frames."""
@@ -179,6 +180,12 @@ class TabModule:
         self.log.info(f'Waiting on modal dialog {dlg}')
         self.oParent.window.wait_window(dlg.root)
         return dlg.getData()
+
+    def addErrorLabel(self, parent: ttk.Frame, msg: str) -> Label:
+        """Adds an error label in the frame."""
+        lbl = Label(parent, msg).pack(side=tk.TOP)
+        lbl.setColor('red')
+        return lbl
 
     def __str__(self) -> str:
         return f'TabModule {self.sTitle}'
