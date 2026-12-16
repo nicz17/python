@@ -34,6 +34,7 @@ class ModuleInput(TabModule):
         self.log.info(f'Saving {value}')
         self.manager.saveWeightValue(value)
         self.editor.loadData(value)
+        # TODO redraw chart
 
     def loadData(self):
         latest = self.manager.getLatestWeight()
@@ -41,12 +42,14 @@ class ModuleInput(TabModule):
         self.editor.loadData(value)
         try:
             df = self.manager.getWeightData()
+            # TODO move to a chart widget
             fig = Figure(figsize=(6,4), dpi=100)
+            bgcolor = '#e0e0e0'
             ax = fig.add_subplot(111)
-            ax.set_facecolor("#e6f7ff")
+            ax.set_facecolor(bgcolor)
+            fig.patch.set_facecolor(bgcolor)
             ax.xaxis.set_major_formatter(mpldates.DateFormatter("%d.%m"))
             df.plot(x='date', y='poids', yerr='inc', ax=ax, legend=False)
-
             canvas = FigureCanvasTkAgg(fig, master=self.frmRight)
             canvas.get_tk_widget().pack()
         except AsclepyosException as exc:
