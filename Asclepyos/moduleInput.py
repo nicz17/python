@@ -47,8 +47,9 @@ class ModuleInput(TabModule):
 
             canvas = FigureCanvasTkAgg(fig, master=self.frmRight)
             canvas.get_tk_widget().pack()
-        except AsclepyosException:
-            self.log.error('Failed to load dataframe')
+        except AsclepyosException as exc:
+            self.log.error(f'Failed to load dataframe: {exc}')
+            self.addErrorLabel(self.frmRight, exc)
     
     def createWidgets(self):
         """Create user widgets."""

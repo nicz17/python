@@ -44,7 +44,7 @@ class AsclepyosManager:
         self.log.info(f'Loading weight data from {filename}')
         if not os.path.exists(filename):
             self.log.error(f'No such file: {filename}')
-            raise AsclepyosException(f'No such file: {filename}')
+            raise AsclepyosException(f"Le fichier {filename} n'existe pas")
         
         df = pd.read_csv(filename, sep=';')
         df['date'] = pd.to_datetime(df['date'])
