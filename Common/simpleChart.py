@@ -8,8 +8,14 @@ __version__ = "1.0.0"
 
 import logging
 import tkinter as tk
+import pandas as pd
+import matplotlib.dates as mpldates
+
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+from matplotlib.figure import Figure
 
 class SimpleBarChart:
+    """A simple bar chart rendered on a Tk.Canvas."""
     log = logging.getLogger('SimpleBarChart')
 
     def __init__(self, width=600, height=400, colorfg='#10d020', cbkSelection=None, cbkHover=None):
@@ -96,3 +102,25 @@ class SimpleBarChart:
         self.canvas.bind('<Motion>', self.onHover)
         self.canvas.pack(padx=padx, pady=pady)
 
+
+class SimpleTimeChart:
+    """A time-series chart rendered with MatPlotLib."""
+    log = logging.getLogger('SimpleTimeChart')
+
+    def __init__(self, size=(6, 4), bgcolor='#e0e0e0'):
+        """Constructor."""
+        self.fig = Figure(figsize=size, dpi=100)
+        self.bgcolor = bgcolor
+        self.ax = self.fig.add_subplot(111)
+        self.ax.set_facecolor(bgcolor)
+        self.fig.patch.set_facecolor(bgcolor)
+
+    def loadData(self, df: pd.DataFrame, xcol: str, ycol: str, yerr=None):
+        self.ax.clear()
+        self.ax.xaxis.set_major_formatter(mpldates.DateFormatter("%d.%m"))
+        df.plot(x=xcol, y=ycol, yerr=yerr, ax=self.ax, legend=False)
+        self.canvas.draw()
+
+    def createWidgets(self, parent: tk.Frame, padx=0, pady=0):
+        self.canvas = FigureCanvasTkAgg(self.fig, master=parent)
+        self.canvas.get_tk_widget().pack(padx=padx, pady=pady)

@@ -11,6 +11,7 @@ import glob
 import inspect
 import logging
 import os
+import pandas as pd
 import random
 import tkinter as tk
 from pathlib import Path
@@ -30,7 +31,7 @@ from LatLonZoom import LatLon
 from ModalDialog import ModalDialog
 from NameGen import NameGen
 from Palette import Palette, BlueGoldPalette
-from simpleChart import SimpleBarChart
+from simpleChart import SimpleBarChart, SimpleTimeChart
 from TabsApp import TabsApp, TabModule
 from Timer import Timer
 
@@ -732,15 +733,15 @@ class DataDaily:
     def __str__(self):
         return f'DataDaily {self.idx}: {self.value}'
 
-class ModuleChartDemo(TabModule):
-    log = logging.getLogger('ModuleChartDemo')
+class ModuleBarChartDemo(TabModule):
+    log = logging.getLogger('ModuleBarChartDemo')
 
     def __init__(self, parent):
         self.table = GridTable('Valeurs', self.onSelection, 680)
         self.chart = SimpleBarChart(600, 400, '#4060d0', self.onSelection, self.onHover)
         self.editor = AutoEditor('Valeur sélectionnée', DataDaily)
         self.values = []
-        super().__init__(parent, 'Chart')
+        super().__init__(parent, 'BarChart')
 
     def onSelection(self, obj: DataDaily):
         self.editor.loadData(obj)
@@ -767,6 +768,25 @@ class ModuleChartDemo(TabModule):
         self.editor.addField('Valeur', DataDaily.getValue)
         self.editor.createWidgets(self.frmRight)
 
+class ModuleTimeChartDemo(TabModule):
+    log = logging.getLogger('ModuleTimeChartDemo')
+
+    def __init__(self, parent):
+        self.chart = SimpleTimeChart()
+        super().__init__(parent, 'TimeChart')
+
+    def loadData(self):
+        now = datetime.datetime.now()
+        days = pd.date_range(now, now + datetime.timedelta(14), freq='D')
+        data = [100.0*random.random() for i in days]
+        yerr = [ 10.0*random.random() for i in days]
+        df = pd.DataFrame({'date': days, 'val': data, 'yerr': yerr})
+        self.chart.loadData(df, 'date', 'val', 'yerr')
+
+    def createWidgets(self):
+        self.createLeftRightFrames()
+        self.chart.createWidgets(self.frmLeft, pady=6)
+
 class AppDemo(TabsApp):
     """Demo app for base widgets and other common classes."""
     def __init__(self):
@@ -782,7 +802,8 @@ class AppDemo(TabsApp):
         ModuleDateToolsDemo(self)
         ModuleMapDemo(self)
         ModuleAnimationDemo(self)
-        ModuleChartDemo(self)
+        ModuleBarChartDemo(self)
+        ModuleTimeChartDemo(self)
 
 
 def main():
