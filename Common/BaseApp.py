@@ -54,6 +54,10 @@ class BaseApp:
         self.notifications = []
 
         # Set the application icon if defined
+        if sIconFile and not os.path.exists(sIconFile):
+            filename = f'{Path.home()}/prog/icons/{sIconFile}.png'
+            if os.path.exists(filename):
+                sIconFile = filename
         if sIconFile and os.path.exists(sIconFile):
             self.window.iconphoto(False, tk.PhotoImage(file=sIconFile)) 
 
