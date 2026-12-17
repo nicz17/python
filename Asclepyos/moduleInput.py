@@ -40,10 +40,6 @@ class ModuleInput(TabModule):
 
         # Redraw chart
         self.loadChart()
-        # df = self.manager.getWeightData()
-        # self.ax.clear()
-        # df.plot(x='date', y='poids', yerr='inc', ax=self.ax, legend=False)
-        # self.canvas.draw()
 
     def loadData(self):
         # Load editor with current datetime and latest weight value
