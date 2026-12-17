@@ -109,11 +109,10 @@ class SimpleTimeChart:
 
     def __init__(self, size=(6, 4), bgcolor='#e0e0e0'):
         """Constructor."""
-        self.fig = Figure(figsize=size, dpi=100)
+        self.fig = Figure(figsize=size, dpi=100, facecolor=bgcolor, tight_layout=True)
         self.bgcolor = bgcolor
         self.ax = self.fig.add_subplot(111)
         self.ax.set_facecolor(bgcolor)
-        self.fig.patch.set_facecolor(bgcolor)
 
     def loadData(self, df: pd.DataFrame, xcol: str, ycol: str, yerr=None):
         self.ax.clear()
