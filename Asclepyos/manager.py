@@ -6,6 +6,7 @@ __author__ = "Nicolas Zwahlen"
 __copyright__ = "Copyright 2026 N. Zwahlen"
 __version__ = "1.0.0"
 
+import datetime as dt
 import logging
 import os
 import pandas as pd
@@ -50,7 +51,7 @@ class AsclepyosManager:
         df = pd.read_csv(self.csvfile, sep=';')
         df['date'] = pd.to_datetime(df['date'])
         self.dfWeight = df
-        self.log.info(f'Loaded dataframe with {df.size} rows')
+        self.log.info(f'Loaded dataframe with {df.shape[0]} rows')
         self.log.debug(df)
         self.log.info(f'Mean weight: {df["poids"].mean():.1f}kg')
         self.log.info(f'Latest weight: {df["poids"].iloc[-1]:.1f}kg')
@@ -64,10 +65,12 @@ class AsclepyosManager:
     def saveWeightValue(self, value: WeightValue):
         """Save a new weight value to dataframe and CSV file."""
         self.log.info(f'Saving {value}')
+        if self.dfWeight is None:
+            self.dfWeight = pd.DataFrame(columns=['date', 'poids', 'inc', 'comment'])
         if self.dfWeight is not None:
             row = [value.at, value.value, 0.1, value.comment]
             self.dfWeight.loc[len(self.dfWeight)] = row
-            self.log.info(self.dfWeight)
+            self.log.debug(self.dfWeight)
             self.dfWeight.to_csv(self.csvfile, sep=';', index=False, 
                                  date_format='%Y.%m.%d %H:%M')
 
@@ -77,6 +80,13 @@ class AsclepyosManager:
             self.loadWeightData()
         if self.dfWeight is not None:
             return self.dfWeight["poids"].iloc[-1]
+        
+    def getLatestWeightAt(self) -> dt.datetime:
+        """Return latest weight timestamp in dataframe."""
+        if self.dfWeight is None:
+            self.loadWeightData()
+        if self.dfWeight is not None:
+            return self.dfWeight['date'].iloc[-1]
 
     def __str__(self):
         return 'AsclepyosManager'
