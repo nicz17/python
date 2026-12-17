@@ -10,6 +10,7 @@ import time
 import datetime
 import logging
 import pytz
+import TextTools
 
 aMonthFr = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 
             'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
@@ -80,6 +81,10 @@ def getDaysSince(dtAt: datetime.datetime) -> int:
     dtNow = nowDatetime()
     diff = dtNow - dtAt
     return diff.days
+
+def getDurationSince(dtAt: datetime.datetime) -> str:
+    """Returns human-readable duration since dtAt."""
+    return TextTools.durationToString(now() - dtAt.timestamp())
 
 def datetimeToMidnight(dt: datetime.datetime) -> datetime.datetime:
     """Truncate the specified datetime to midnight."""
