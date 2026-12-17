@@ -16,6 +16,7 @@ from manager import AsclepyosManager, AsclepyosException
 from weight import WeightValue
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
+from simpleChart import SimpleTimeChart
 from TabsApp import TabsApp, TabModule
 
 
@@ -28,8 +29,7 @@ class ModuleInput(TabModule):
         self.app = parent
         self.manager = AsclepyosManager()
         self.editor = AutoEditor('Poids', WeightValue, self.onSave)
-        self.canvas = None
-        self.ax = None
+        self.chart = SimpleTimeChart()
         super().__init__(parent, 'Saisie')
 
     def onSave(self, value: WeightValue):
@@ -39,10 +39,11 @@ class ModuleInput(TabModule):
         self.editor.loadData(value)
 
         # Redraw chart
-        df = self.manager.getWeightData()
-        self.ax.clear()
-        df.plot(x='date', y='poids', yerr='inc', ax=self.ax, legend=False)
-        self.canvas.draw()
+        self.loadChart()
+        # df = self.manager.getWeightData()
+        # self.ax.clear()
+        # df.plot(x='date', y='poids', yerr='inc', ax=self.ax, legend=False)
+        # self.canvas.draw()
 
     def loadData(self):
         # Load editor with current datetime and latest weight value
@@ -60,19 +61,13 @@ class ModuleInput(TabModule):
         sat = DateTools.datetimeToString(lastat, '%d.%m.%Y %H:%M')
         self.lblLast.setText(f'Dernière valeur le {sat}, {dur}')
 
+        self.loadChart()
+
+    def loadChart(self):
         # Load chart
         try:
             df = self.manager.getWeightData()
-            # TODO move to a chart widget
-            fig = Figure(figsize=(6,4), dpi=100)
-            bgcolor = '#e0e0e0'
-            self.ax = fig.add_subplot(111)
-            self.ax.set_facecolor(bgcolor)
-            fig.patch.set_facecolor(bgcolor)
-            self.ax.xaxis.set_major_formatter(mpldates.DateFormatter("%d.%m"))
-            df.plot(x='date', y='poids', yerr='inc', ax=self.ax, legend=False)
-            self.canvas = FigureCanvasTkAgg(fig, master=self.frmRight)
-            self.canvas.get_tk_widget().pack()
+            self.chart.loadData(df, 'date', 'poids', 'inc')
         except AsclepyosException as exc:
             self.log.error(f'Failed to load dataframe: {exc}')
             self.addErrorLabel(self.frmRight, exc)
@@ -85,5 +80,5 @@ class ModuleInput(TabModule):
         self.editor.addField('Remarque', WeightValue.getComment)
         self.editor.createWidgets(self.frmLeft)
         self.lblLast = Label(self.frmLeft, 'Dernière valeur').pack(side='top')
-
+        self.chart.createWidgets(self.frmRight)
 

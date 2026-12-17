@@ -23,7 +23,7 @@ class AsclepyosApp(TabsApp):
         self.iHeight = 1000
         self.iWidth  = 1600
         sGeometry = f'{self.iWidth}x{self.iHeight}'
-        super().__init__('Asclepyos App', sGeometry)
+        super().__init__('Asclepyos App', sGeometry, 'health')
         self.log.info('Welcome to Asclepyos v' + __version__)
 
         ModuleInput(self)
