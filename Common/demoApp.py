@@ -264,8 +264,7 @@ class ModuleTreeDemo(TabModule):
         self.tree.addCollapseButton()
         self.tree.addContextMenuAction('Développer', self.onExpandNode, lambda obj: True)
         self.tree.addContextMenuAction('Réduire', self.onContextMenu, lambda obj: True)
-        self.lblStatus = Label(self.frmRight, 'Select a node')
-        self.lblStatus.pack()
+        self.lblStatus = Label(self.frmRight, 'Select a node').pack(side='top')
 
         self.editor.addField('Id', DataTreeDemo.getIdx)
         self.editor.addField('Parent', DataTreeDemo.getIdxParent)
@@ -328,8 +327,7 @@ class ModuleAdvTreeDemo(TabModule):
         self.tree.createWidgets(self.frmLeft)
         self.tree.addSearchBar()
         self.tree.addCollapseButton()
-        self.lblStatus = Label(self.frmRight, 'Select a node')
-        self.lblStatus.pack()
+        self.lblStatus = Label(self.frmRight, 'Select a node').pack(side='top')
 
         self.editor.addField('Id', DataTreeDemo.getIdx)
         self.editor.addField('Parent', DataTreeDemo.getIdxParent)
@@ -763,7 +761,7 @@ class ModuleChartDemo(TabModule):
         self.table.createWidgets(self.frmLeft)
 
         self.chart.createWidgets(self.frmRight, pady=12)
-        self.lblHover = Label(self.frmRight, 'Hover on chart').pack()
+        self.lblHover = Label(self.frmRight, 'Hover on chart').pack(side='top')
         self.lblHover.setColor('gray')
         self.editor.addField('Jour',   DataDaily.getIdx)
         self.editor.addField('Valeur', DataDaily.getValue)
