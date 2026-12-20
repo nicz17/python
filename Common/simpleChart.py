@@ -7,12 +7,15 @@ __copyright__ = "Copyright 2026 N. Zwahlen"
 __version__ = "1.0.0"
 
 import logging
+import math
 import tkinter as tk
 import pandas as pd
 import matplotlib.dates as mpldates
 
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
+from Palette import GreenRedPalette
+
 
 class SimpleBarChart:
     """A simple bar chart rendered on a Tk.Canvas."""
@@ -102,7 +105,6 @@ class SimpleBarChart:
         self.canvas.bind('<Motion>', self.onHover)
         self.canvas.pack(padx=padx, pady=pady)
 
-
 class SimpleTimeChart:
     """A time-series chart rendered with MatPlotLib."""
     log = logging.getLogger('SimpleTimeChart')
@@ -113,6 +115,7 @@ class SimpleTimeChart:
         self.bgcolor = bgcolor
         self.ax = self.fig.add_subplot(111)
         self.ax.set_facecolor(bgcolor)
+        # add option for regression line
 
     def loadData(self, df: pd.DataFrame, xcol: str, ycol: str, yerr=None):
         self.ax.clear()
@@ -123,3 +126,40 @@ class SimpleTimeChart:
     def createWidgets(self, parent: tk.Frame, padx=0, pady=0):
         self.canvas = FigureCanvasTkAgg(self.fig, master=parent)
         self.canvas.get_tk_widget().pack(padx=padx, pady=pady)
+
+class TargetBar:
+    """A colored range with a target value."""
+    log = logging.getLogger('TargetBar')
+
+    def __init__(self, width=600, height=25, min=0, max=1, target=0.5, sigma=0.3):
+        self.palette = GreenRedPalette()
+        self.width = width
+        self.height = height
+        self.min = min
+        self.max = max
+        self.target = target
+        self.sigma = sigma
+        self.colorbg = 'white'
+
+    def loadData(self, value: float):
+        """Draws a vertical line at value in the bar."""
+        self.canvas.delete('all')
+
+        # Fill canvas with gaussian bg colors, green near target, red elsewhere
+        xt = self.width*(self.target-self.min)/(self.max-self.min)
+        for x in range(self.width):
+            v = (xt-x)/self.width
+            sig = self.sigma
+            g = math.exp(-(v*v)/(sig*sig))
+            color = self.palette.getColorHex(1.0-g)
+            self.log.debug(f'x={x}px v={v:.2f} g={g:.2f} color={color}')
+            self.canvas.create_line(x, 0, x, self.height+1, fill=color)
+
+        # Draw a vertical black line at value
+        x = self.width*(value-self.min)/(self.max-self.min)
+        if x>0 and x<=self.width:
+            self.canvas.create_line(x, 0, x, self.height+1, fill='black')
+
+    def createWidgets(self, parent: tk.Frame, padx=0, pady=0):
+        self.canvas = tk.Canvas(parent, width=self.width, height=self.height, bg=self.colorbg)
+        self.canvas.pack(padx=padx, pady=pady)
