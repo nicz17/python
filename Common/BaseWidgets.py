@@ -555,6 +555,41 @@ class IntReadOnly(BaseWidget):
     def __str__(self) -> str:
         return f'IntReadOnly for {self.name}'
     
+class FloatReadOnly(BaseWidget):
+    """A read-only float value."""
+    log = logging.getLogger('FloatReadOnly')
+
+    def __init__(self, name: str, mtdGetter, unit=None, precision=2):
+        """Constructor with attribute name."""
+        super().__init__(None, mtdGetter)
+        self.name = name
+        self.unit = unit
+        self.precision = precision
+        self.fValue = None
+
+    def setValue(self, object):
+        """Set the string value."""
+        value = self.getObjectValue(object) # Must return float
+        self.fValue = value
+        sValue = f"{value:1.{self.precision}f}" if value is not None else ''
+        sUnit  = f' {self.unit}' if self.unit else ''
+        self.oWidget.configure(text=f'{sValue}{sUnit}')
+
+    def getValue(self) -> float:
+        """Get the current float value."""
+        return self.fValue
+    
+    def hasChanges(self, object) -> bool:
+        return False
+        
+    def createWidgets(self, parent: tk.Frame, row: int, col: int):
+        """Create widget in parent frame with grid layout."""
+        self.oWidget = ttk.Label(parent)
+        self.oWidget.grid(row=row, column=col, padx=5, sticky='w')
+    
+    def __str__(self) -> str:
+        return f'FloatReadOnly for {self.name}'
+    
 class DateTimeReadOnly(TextReadOnly):
     """A read-only label displaying a float value as date and time."""
     log = logging.getLogger('DateTime')
