@@ -12,7 +12,8 @@ import os
 import pandas as pd
 
 from pathlib import Path
-from weight import WeightValue
+from weight import BMIValue, WeightValue
+from SettingsLoader import SettingsLoader
 
 
 class AsclepyosException(Exception):
@@ -38,8 +39,12 @@ class AsclepyosManager:
 
     def init(self):
         """Initialize members."""
+        self.home = f'{Path.home()}/Documents/Asclepyos'
+        loader = SettingsLoader(f'{self.home}/settings.json')
+        loader.loadSettings()
+        self.settings = loader.getSettingsDict()
+        self.csvfile = f'{self.home}/poids.csv'
         self.dfWeight = None
-        self.csvfile = f'{Path.home()}/Documents/poids.csv'
 
     def loadWeightData(self) -> pd.DataFrame:
         """Read weight data from CSV file."""
@@ -88,6 +93,16 @@ class AsclepyosManager:
         if self.dfWeight is not None:
             return self.dfWeight['date'].iloc[-1]
 
+    def getCurrentBMI(self) -> BMIValue:
+        # IMC=M/T2, avec M la masse corporelle (en kilogrammes) et T la stature (en mètres)
+        height = self.settings['body']['height']
+        weight = self.getLatestWeight()
+        if height and weight:
+            return BMIValue(weight, height)
+        # 16,5 à 18,5- maigreur, 18,5 à 25- poids normal, 25 à 30- surpoids
+        # Calcul poids normal max
+        return None
+
     def __str__(self):
         return 'AsclepyosManager'
 
@@ -97,6 +112,9 @@ def testManager():
     mgr = AsclepyosManager()
     mgr.log.info('Testing AsclepyosManager')
     mgr.loadWeightData()
+    mgr.log.info(mgr.getCurrentBMI())
+    bmiEsti = BMIValue(64.5, 1.68)
+    mgr.log.info(bmiEsti)
 
 if __name__ == '__main__':
     logging.basicConfig(format="%(levelname)s %(name)s: %(message)s",

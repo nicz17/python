@@ -8,16 +8,14 @@ __version__ = "1.0.0"
 
 import logging
 import DateTools
-import matplotlib.dates as mpldates
 
 from autoEditor import AutoEditor
 from BaseWidgets import Label
 from manager import AsclepyosManager, AsclepyosException
-from weight import WeightValue
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
-from matplotlib.figure import Figure
-from simpleChart import SimpleTimeChart
+from weight import BMIValue, WeightValue
+from simpleChart import SimpleTimeChart, TargetBar
 from TabsApp import TabsApp, TabModule
+from tkinter import ttk
 
 
 class ModuleInput(TabModule):
@@ -29,17 +27,15 @@ class ModuleInput(TabModule):
         self.app = parent
         self.manager = AsclepyosManager()
         self.editor = AutoEditor('Poids', WeightValue, self.onSave)
-        self.chart = SimpleTimeChart()
+        self.widbmi = WidgetBMI()
+        self.chart = SimpleTimeChart((8, 4))
         super().__init__(parent, 'Saisie')
 
     def onSave(self, value: WeightValue):
         """Save a new weight value."""
         self.log.info(f'Saving {value}')
         self.manager.saveWeightValue(value)
-        self.editor.loadData(value)
-
-        # Redraw chart
-        self.loadChart()
+        self.loadData()
 
     def loadData(self):
         # Load editor with current datetime and latest weight value
@@ -57,6 +53,10 @@ class ModuleInput(TabModule):
         sat = DateTools.datetimeToString(lastat, '%d.%m.%Y %H:%M')
         self.lblLast.setText(f'Dernière valeur le {sat}, {dur}')
 
+        # BMI widget
+        self.widbmi.loadData(self.manager.getCurrentBMI())
+
+        # Weight chart
         self.loadChart()
 
     def loadChart(self):
@@ -76,5 +76,25 @@ class ModuleInput(TabModule):
         self.editor.addField('Remarque', WeightValue.getComment)
         self.editor.createWidgets(self.frmLeft)
         self.lblLast = Label(self.frmLeft, 'Dernière valeur').pack(side='top')
+        self.widbmi.createWidgets(self.frmLeft)
         self.chart.createWidgets(self.frmRight)
 
+class WidgetBMI:
+    def __init__(self):
+        self.editor = AutoEditor('Indice de masse corporelle (IMC)', BMIValue)
+        target = 21.75
+        self.targetbar = TargetBar(340, 25, target-10.0, target+10.0, target)
+
+    def loadData(self, bmi: BMIValue):
+        self.editor.loadData(bmi)
+        self.targetbar.loadData(bmi.getBMI())
+
+    def createWidgets(self, parent: ttk.Frame):
+        self.editor.addField('IMC', BMIValue.getBMI, 'kg/m2', 1)
+        self.editor.addField('Poids maximal', BMIValue.getWeightMax, 'kg', 1)
+        self.editor.addField('Poids idéal', BMIValue.getWeightIdeal, 'kg', 1)
+        self.editor.addField('Corpulence', BMIValue.getNorm)
+        self.editor.createWidgets(parent, 0, 12)
+        frmBar = ttk.Frame(self.editor.frmMain)
+        frmBar.grid(row=1, column=0, padx=4, pady=4)
+        self.targetbar.createWidgets(frmBar)
