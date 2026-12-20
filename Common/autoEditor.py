@@ -15,7 +15,7 @@ from BaseWidgets import (
     CheckBox, 
     DateTime, DateTimeReadOnly, 
     IntInput, IntReadOnly,
-    FloatInput,
+    FloatInput, FloatReadOnly,
     TextArea, TextReadOnly, TextInput
 )
 
@@ -136,10 +136,10 @@ class AutoEditor:
         """Object modification callback."""
         self.enableWidgets()
 
-    def createWidgets(self, parent: ttk.Frame, padx=0):
+    def createWidgets(self, parent: ttk.Frame, padx=0, pady=0):
         """Creates a label and input widget for each field."""
         self.frmMain = ttk.LabelFrame(parent, text=self.title)
-        self.frmMain.pack(padx=padx)
+        self.frmMain.pack(fill='x', padx=padx, pady=pady)
 
         self.frmFields = ttk.Frame(self.frmMain)
         self.frmFields.grid(row=0, column=0, padx=4, pady=4, sticky='we')
@@ -185,7 +185,7 @@ class AutoEditor:
                 return IntInput(self.onModified, field.mtdGetter, field.unit)
         elif type == float:
             if field.isReadOnly():
-                return IntReadOnly(field.label, field.mtdGetter)
+                return FloatReadOnly(field.label, field.mtdGetter, field.unit, field.length)
             else:
                 return FloatInput(self.onModified, field.mtdGetter, field.unit, field.length)
         elif type == dt.datetime:
