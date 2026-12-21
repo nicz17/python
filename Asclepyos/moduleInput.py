@@ -60,8 +60,8 @@ class ModuleInput(TabModule):
         self.loadChart()
         
         change = 86400*1000*self.chart.getLinRegCoeffs()[0]
-        sign = '+' if change >= 0.0 else '-'
-        self.log.info(f'Change: {change:.3f} g/day')
+        sign = '+' if change >= 0.0 else ''
+        self.log.info(f'Change: {sign}{change:.3f} g/day')
         self.lblChange.setText(f'Tendance: {sign}{change:.1f} g/jour')
 
     def loadChart(self):
