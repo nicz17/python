@@ -8,6 +8,7 @@ __version__ = "1.0.0"
 
 import logging
 import math
+import numpy as np
 import tkinter as tk
 import pandas as pd
 import matplotlib.dates as mpldates
@@ -109,19 +110,38 @@ class SimpleTimeChart:
     """A time-series chart rendered with MatPlotLib."""
     log = logging.getLogger('SimpleTimeChart')
 
-    def __init__(self, size=(6, 4), bgcolor='#e0e0e0'):
+    def __init__(self, size=(6, 4), bgcolor='#e0e0e0', linreg=False):
         """Constructor."""
         self.fig = Figure(figsize=size, dpi=100, facecolor=bgcolor, tight_layout=True)
         self.bgcolor = bgcolor
         self.ax = self.fig.add_subplot(111)
         self.ax.set_facecolor(bgcolor)
-        # add option for regression line
+        self.linreg = linreg
+        self.linregCoeffs = None
 
     def loadData(self, df: pd.DataFrame, xcol: str, ycol: str, yerr=None):
         self.ax.clear()
         self.ax.xaxis.set_major_formatter(mpldates.DateFormatter("%d.%m"))
         df.plot(x=xcol, y=ycol, yerr=yerr, ax=self.ax, legend=False)
+
+        if self.linreg:
+            self.plotLinreg(df, xcol, ycol)
+
         self.canvas.draw()
+        
+    def plotLinreg(self, df: pd.DataFrame, xcol: str, ycol: str):
+        """Plot a linear regression of df."""
+        dfLinreg = df.copy()
+        t0 = pd.Timestamp(df[xcol][0]).timestamp()
+        dfLinreg['ord'] = df[xcol].map(pd.Timestamp.timestamp) - t0
+        fit = np.polyfit(dfLinreg['ord'], dfLinreg[ycol], 1)
+        poly = np.poly1d(fit)
+        self.linregCoeffs = poly.coeffs
+        dfLinreg['yfit'] = pd.Series(poly(dfLinreg['ord']))
+        dfLinreg.plot(x=xcol, y='yfit', ax=self.ax, legend=False)
+
+    def getLinRegCoeffs(self):
+        return self.linregCoeffs
 
     def createWidgets(self, parent: tk.Frame, padx=0, pady=0):
         self.canvas = FigureCanvasTkAgg(self.fig, master=parent)
