@@ -26,10 +26,10 @@ class ModuleInput(TabModule):
         """Constructor."""
         self.app = parent
         self.manager = AsclepyosManager()
-        self.editor = AutoEditor('Poids', WeightValue, self.onSave)
+        self.editor = AutoEditor('Saisie de poids', WeightValue, self.onSave)
         self.widbmi = WidgetBMI()
-        self.chart = SimpleTimeChart((8, 4))
-        super().__init__(parent, 'Saisie')
+        self.chart = SimpleTimeChart((8, 4), linreg=True)
+        super().__init__(parent, 'Poids')
 
     def onSave(self, value: WeightValue):
         """Save a new weight value."""
@@ -58,6 +58,11 @@ class ModuleInput(TabModule):
 
         # Weight chart
         self.loadChart()
+        
+        change = 86400*1000*self.chart.getLinRegCoeffs()[0]
+        sign = '+' if change >= 0.0 else '-'
+        self.log.info(f'Change: {change:.3f} g/day')
+        self.lblChange.setText(f'Tendance: {sign}{change:.1f} g/jour')
 
     def loadChart(self):
         # Load chart
@@ -74,9 +79,10 @@ class ModuleInput(TabModule):
         self.editor.addField('Date', WeightValue.getAt)
         self.editor.addField('Poids', WeightValue.getValue, 'kg', 1)
         self.editor.addField('Remarque', WeightValue.getComment)
-        self.editor.createWidgets(self.frmLeft)
-        self.lblLast = Label(self.frmLeft, 'Dernière valeur').pack(side='top')
+        self.editor.createWidgets(self.frmLeft, pady=6)
+        self.lblLast = Label(self.editor.frmMain, 'Dernière valeur').grid(0, 2)
         self.widbmi.createWidgets(self.frmLeft)
+        self.lblChange = Label(self.frmLeft, 'Tendance').pack(pady=12, side='top')
         self.chart.createWidgets(self.frmRight)
 
 class WidgetBMI:
