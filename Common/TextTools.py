@@ -19,7 +19,11 @@ def distanceToString(dist: float) -> str:
 def durationToString(dur: float) -> str:
     """Convert a duration in seconds to human-readable text."""
     str = f'{dur:.3f}s'
-    if dur > 3600:
+    if dur > 24*3600:
+        days = int(dur/(24*3600))
+        plural = 's' if days > 1 else ''
+        str = f'{days} jour{plural}'
+    elif dur > 3600:
         hours = int(dur/3600)
         min = int((dur - 3600*hours)/60)
         str = f'{hours}h{min}m'
@@ -87,10 +91,11 @@ def testTextTools():
     log.info('Duration is %s', durationToString(1.234))
     log.info('Duration is %s', durationToString(2*60 + 30))
     log.info('Duration is %s', durationToString(3*3600 + 15*60 + 42))
+    log.info('Duration is %s', durationToString(3*24*3600 + 15*60 + 42))
     log.info('upperCaseFirst: %s', upperCaseFirst('welcome to Lausanne!'))
     log.info('lowerCaseFirst: %s', lowerCaseFirst('GetTitle()'))
     log.info('splitCamelCase: %s', splitCamelCase('myCamelCaseName'))
-    log.info('replaceAccents: %s', replaceAccents('Eté à âme amère'))
+    log.info('replaceAccents: %s', replaceAccents('Eté à âme légère'))
     log.info('removeDigits: %s', removeDigits('H3770w0r1d'))
 
 if __name__ == '__main__':
