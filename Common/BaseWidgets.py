@@ -147,6 +147,11 @@ class Label:
         self.widget.pack(padx=padx, pady=pady, side=side)
         #self.widget.pack(fill=tk.X, padx=4, pady=4)
         return self
+
+    def grid(self, col: int, row: int, padx=4, pady=4) -> 'Label':
+        """Default widget grid."""
+        self.widget.grid(column=col, row=row, padx=padx, pady=pady)
+        return self
     
 
 class BaseWidget():
