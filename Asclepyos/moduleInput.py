@@ -12,7 +12,7 @@ import DateTools
 from autoEditor import AutoEditor
 from BaseWidgets import Label
 from manager import AsclepyosManager, AsclepyosException
-from weight import BMIValue, WeightValue
+from weight import BMIValue, WeightValue, WeightStats
 from simpleChart import SimpleTimeChart, TargetBar
 from TabsApp import TabsApp, TabModule
 from tkinter import ttk
@@ -27,6 +27,7 @@ class ModuleInput(TabModule):
         self.app = parent
         self.manager = AsclepyosManager()
         self.editor = AutoEditor('Saisie de poids', WeightValue, self.onSave)
+        self.edstat = AutoEditor('Mesures', WeightStats)
         self.widbmi = WidgetBMI()
         self.chart = SimpleTimeChart((8, 4), linreg=True)
         super().__init__(parent, 'Poids')
@@ -58,17 +59,13 @@ class ModuleInput(TabModule):
 
         # Weight chart
         self.loadChart()
-        
-        change = 86400*1000*self.chart.getLinRegCoeffs()[0]
-        sign = '+' if change >= 0.0 else ''
-        self.log.info(f'Change: {sign}{change:.3f} g/day')
-        self.lblChange.setText(f'Tendance: {sign}{change:.1f} g/jour')
 
     def loadChart(self):
-        # Load chart
+        # Load chart and statts
         try:
             df = self.manager.getWeightData()
             self.chart.loadData(df, 'date', 'poids', 'inc')
+            self.edstat.loadData(WeightStats(df))
         except AsclepyosException as exc:
             self.log.error(f'Failed to load dataframe: {exc}')
             self.addErrorLabel(self.frmRight, exc)
@@ -76,13 +73,22 @@ class ModuleInput(TabModule):
     def createWidgets(self):
         """Create user widgets."""
         self.createLeftRightFrames()
+
         self.editor.addField('Date', WeightValue.getAt)
         self.editor.addField('Poids', WeightValue.getValue, 'kg', 1)
         self.editor.addField('Remarque', WeightValue.getComment)
         self.editor.createWidgets(self.frmLeft, pady=6)
         self.lblLast = Label(self.editor.frmMain, 'Dernière valeur').grid(0, 2)
+
         self.widbmi.createWidgets(self.frmLeft)
-        self.lblChange = Label(self.frmLeft, 'Tendance').pack(pady=12, side='top')
+
+        self.edstat.addField('Nombre', WeightStats.getSize)
+        self.edstat.addField('Durée', WeightStats.getDuration)
+        self.edstat.addField('Moyenne', WeightStats.getMean, 'kg', 2)
+        self.edstat.addField('Ecart-type', WeightStats.getStandardDev, 'kg', 2)
+        self.edstat.addField('Tendance', WeightStats.getSlope, 'g/jour', 1)
+        self.edstat.createWidgets(self.frmLeft, pady=6)
+
         self.chart.createWidgets(self.frmRight)
 
 class WidgetBMI:

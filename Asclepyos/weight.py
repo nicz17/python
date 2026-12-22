@@ -3,6 +3,10 @@ Weight measurement data.
 """
 
 import datetime as dt
+import numpy as np
+import pandas as pd
+import TextTools
+
 
 class WeightValue:
     """A weight value in kg."""
@@ -65,3 +69,39 @@ class BMIValue:
 
     def __str__(self):
         return f'BMI {self.bmi:.1f}kg/m2, ideal {self.weightIdeal:.1f}kg, max {self.weightMax:.1f}kg'
+
+class WeightStats:
+    """Weight statistics."""
+
+    def __init__(self, df: pd.DataFrame):
+        self.size = df.shape[0]
+        self.mean = df['poids'].mean()
+        self.sdev = df['poids'].std()
+        self.dur  = df['date'].iloc[-1].timestamp() - df['date'].iloc[0].timestamp()
+        self.slope = self.computeLinreg(df)
+
+    def getSize(self) -> int:
+        return self.size
+    
+    def getDuration(self) -> str:
+        return TextTools.durationToString(self.dur)
+    
+    def getMean(self) -> float:
+        return self.mean
+
+    def getStandardDev(self) -> float:
+        return self.sdev
+
+    def getSlope(self) -> float:
+        return self.slope
+
+    def computeLinreg(self, df: pd.DataFrame):
+        dfLinreg = df.copy()
+        t0 = df['date'][0].timestamp()
+        dfLinreg['ord'] = df['date'].map(pd.Timestamp.timestamp) - t0
+        fit = np.polyfit(dfLinreg['ord'], dfLinreg['poids'], 1)
+        poly = np.poly1d(fit)
+        return 86400*1000*poly.coeffs[0]
+
+    def __str__(self):
+        return f'WeightStats'
