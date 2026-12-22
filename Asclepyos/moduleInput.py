@@ -57,11 +57,7 @@ class ModuleInput(TabModule):
         # BMI widget
         self.widbmi.loadData(self.manager.getCurrentBMI())
 
-        # Weight chart
-        self.loadChart()
-
-    def loadChart(self):
-        # Load chart and statts
+        # Weight chart and stats
         try:
             df = self.manager.getWeightData()
             self.chart.loadData(df, 'date', 'poids', 'inc')
@@ -92,6 +88,8 @@ class ModuleInput(TabModule):
         self.chart.createWidgets(self.frmRight)
 
 class WidgetBMI:
+    """Widget for body mass index (BMI)."""
+    
     def __init__(self):
         self.editor = AutoEditor('Indice de masse corporelle (IMC)', BMIValue)
         target = 21.75
